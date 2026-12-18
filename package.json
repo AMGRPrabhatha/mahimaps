@@ -9,7 +9,15 @@
     "dev:full": "sh -c 'npm run server & npm run dev'",
     "build": "vite build && mkdir -p dist/assets && cp -R assets/images dist/assets/images && cp -R assets/tours dist/assets/tours",
     "preview": "vite preview",
-    "server": "node server.js"
+    "server": "node server.js",
+    "dev:legacy": "vite",
+    "dev:full:legacy": "sh -c 'npm run server & npm run dev:legacy'",
+    "dev:admin": "npm --prefix platform run dev:admin",
+    "build:platform": "npm --prefix platform run build",
+    "dev:admin:preview": "npm --prefix platform run dev:admin:preview",
+    "dev:local": "npm --prefix platform run dev:local",
+    "reset:local": "npm --prefix platform run reset:local",
+    "dev:platform": "npm --prefix platform run dev"
   },
   "keywords": [],
   "author": "",

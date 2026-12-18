@@ -1,0 +1,1 @@
+{"extends":"../../apps/customer/tsconfig.json","include":["../../apps/customer/next-env.d.ts","../../apps/customer/**/*.ts","../../apps/customer/**/*.tsx","../../apps/customer/.next-local-testing/types/**/*.ts","../../apps/customer/.next-local-testing/dev/types/**/*.ts"],"exclude":["../../apps/customer/node_modules","../../apps/customer/.next"]}

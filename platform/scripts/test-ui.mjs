@@ -1,0 +1,3 @@
+// Isolated component-contract harness. Not imported or deployed by either application.
+import {createServer} from 'vite';import path from 'node:path';
+const root=process.cwd();const server=await createServer({configFile:false,root:path.join(root,'tests/ui'),esbuild:{jsx:'automatic'},server:{host:'127.0.0.1',port:3002,strictPort:true,fs:{allow:[root]}},define:{'process.env.NEXT_PUBLIC_SITE_URL':JSON.stringify('http://localhost:3000')},css:{postcss:{plugins:[]}}});await server.listen();server.printUrls();for(const signal of ['SIGTERM','SIGINT'])process.on(signal,async()=>{await server.close();process.exit(0)});

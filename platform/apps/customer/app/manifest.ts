@@ -1,0 +1,2 @@
+import type { MetadataRoute } from 'next';
+export default function manifest(): MetadataRoute.Manifest { return { name: 'MahiMaps', short_name: 'MahiMaps', description: 'Shared taxis and personal journeys across Sri Lanka.', start_url: '/', display: 'standalone', background_color: '#f7f9f6', theme_color: '#123e35', icons: [{ src: '/icon.png', sizes: '192x192', type: 'image/png' }, { src: '/icon-512.png', sizes: '512x512', type: 'image/png' }] }; }

@@ -1,0 +1,4 @@
+'use client';
+import {localQuery,type LocalQuery,type Result} from './query';
+async function execute(body:LocalQuery|Record<string,unknown>):Promise<Result>{const r=await fetch('/api/local-query',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const value=await r.json();return r.ok?value:{data:null,error:{message:value.error}}}
+export function browserDB(){return {from:(table:string)=>localQuery(table,execute),rpc:(name:string,args:Record<string,unknown>={})=>execute({operation:'rpc',name,args}),auth:{getUser:async()=>{const r=await fetch('/api/local-auth/user');return r.json()},signOut:async()=>{await fetch('/api/local-auth/logout',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})}},channel:()=>{throw new Error('Local notifications use polling; production realtime is disconnected.')}}}

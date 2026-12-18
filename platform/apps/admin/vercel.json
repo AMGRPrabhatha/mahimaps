@@ -1,0 +1,13 @@
+{
+  "crons": [
+    {
+      "path": "/api/worker",
+      "schedule": "* * * * *"
+    }
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "release/mahimaps-v2": false
+    }
+  }
+}

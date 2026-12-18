@@ -1,0 +1,30 @@
+import { describe, it, expect } from 'vitest';
+import { validateSegments, financialTotals, communityMessage, safeReturn, type RouteStop } from '../packages/core/src/domain';
+import { approvedInvite, rideSchema } from '../packages/core/src/validation';
+const stop = (id: string, kind: 'pickup' | 'dropoff', town: string): RouteStop => ({ requestId: id, kind, town, passengers: 1, smallLuggage: 1, largeLuggage: 0, childSeats: 0 });
+const stops = [stop('a', 'pickup', 'Unawatuna'), stop('b', 'pickup', 'Mirissa'), stop('c', 'pickup', 'Matara'), stop('a', 'dropoff', 'Udawalawe'), stop('b', 'dropoff', 'Udawalawe'), stop('c', 'dropoff', 'Udawalawe')];
+const capacity = { passengers: 3, smallLuggage: 3, largeLuggage: 0, childSeats: 0 };
+describe('shared trip domain', () => {
+    it('supports the three customer journey', () => expect(validateSegments(stops, capacity)).toBe(true));
+    it('enforces capacity per segment rather than total itinerary', () => expect(validateSegments([stops[0], stops[3], stops[1], stops[4]], { ...capacity, passengers: 1, smallLuggage: 1 })).toBe(true));
+    it('rejects over-capacity passengers', () => expect(() => validateSegments(stops, { ...capacity, passengers: 2 })).toThrow('capacity'));
+    it('rejects over-capacity luggage', () => expect(() => validateSegments(stops, { ...capacity, smallLuggage: 2 })).toThrow('capacity'));
+    it('requires pickup before drop-off', () => expect(() => validateSegments([stops[3], stops[0]], capacity)).toThrow('precede'));
+    it('rejects duplicated pickups', () => expect(() => validateSegments([stops[0], stops[0]], capacity)).toThrow('Duplicate'));
+    it('rejects missing drop-off', () => expect(() => validateSegments(stops.slice(0, -1), capacity)).toThrow('Missing'));
+    it('rejects unmet child seats', () => expect(() => validateSegments([{ ...stops[0], childSeats: 1 }], capacity)).toThrow('childSeats'));
+    it('calculates exact money with partial payments and refunds', () => expect(financialTotals({ prices: [450000n, 450000n, 400000n], payments: [500000n], refunds: [50000n], driverCost: 1000000n, otherCosts: 0n, payouts: [200000n] })).toEqual({ expected: 1300000n, collected: 450000n, outstanding: 850000n, estimatedMargin: 300000n, realizedMargin: -550000n, driverObligation: 800000n }));
+    it('WhatsApp community message contains towns and aggregate counts only', () => { const text = communityMessage('2027-12-15', stops); expect(text).toContain('Total passengers: 3'); expect(text).toContain('Mirissa'); expect(text).not.toMatch(/customer|hotel|phone|commission|4500/i); });
+});
+describe('input security', () => {
+    it.each(['https://chat.whatsapp.com/AbCd123'])('accepts only community invites %s', u => expect(approvedInvite(u)).toBe(true));
+    it.each(['http://chat.whatsapp.com/a', 'https://evil.test/a', 'https://chat.whatsapp.com.evil.test/a', 'https://user@chat.whatsapp.com/a', 'https://chat.whatsapp.com/a?redirect=evil', 'javascript:alert(1)'])('rejects unsafe invite %s', u => expect(approvedInvite(u)).toBe(false));
+    it.each(['https://evil.test', '//evil.test', '/\\evil.test', '/api/requests'])('prevents unsafe auth return %s', u => expect(safeReturn(u)).toBe('/account'));
+    it('preserves a safe in-app form return', () => expect(safeReturn('/shared-taxi#request')).toBe('/shared-taxi#request'));
+    const input = { kind: 'shared', pickup_town: 'Unawatuna', pickup_address: 'Hotel', destination_town: 'Udawalawe', dropoff_address: 'Hotel', travel_date: '2027-12-15', pickup_time: '08:00', flexible: true, earliest_time: '07:00', latest_time: '09:00', adults: 1, children: 0, small_luggage: 1, large_luggage: 0, child_seats: 0, accessibility: '', notes: '', shared_consent: true, terms: true, terms_version: '2026-12-v1' };
+    it('validates real customer request', () => expect(rideSchema.safeParse(input).success).toBe(true));
+    it('rejects invalid shared consent', () => expect(rideSchema.safeParse({ ...input, shared_consent: false }).success).toBe(false));
+    it('rejects invalid time window', () => expect(rideSchema.safeParse({ ...input, earliest_time: '09:00' }).success).toBe(false));
+    it('rejects past dates', () => expect(rideSchema.safeParse({ ...input, travel_date: '2020-01-01' }).success).toBe(false));
+    it('requires terms acceptance', () => expect(rideSchema.safeParse({ ...input, terms: false }).success).toBe(false));
+});

@@ -1,0 +1,421 @@
+{
+  "tours": [
+    {
+      "id": "sigiriya-dambulla",
+      "category": "Cultural",
+      "title": "Best of Sigiriya & Dambulla",
+      "image": "/assets/images/sigiriya-fortress.webp",
+      "discount": "10% off",
+      "duration": "4 days and 3 nights",
+      "feature": "Private guide, temple and heritage access",
+      "season": "Dec - Apr",
+      "bookBy": "Book by 28 Aug 2026",
+      "rating": 4.8
+    },
+    {
+      "id": "kandy-highlands",
+      "category": "Hill Country",
+      "title": "Best of Kandy Highlands",
+      "image": "/assets/images/kandy-temple.webp",
+      "discount": "10% off",
+      "duration": "5 days and 4 nights",
+      "feature": "Temple visit, tea estate tour, cultural show",
+      "season": "Jan - May",
+      "bookBy": "Book by 04 Sep 2026",
+      "rating": 4.7
+    },
+    {
+      "id": "ella-scenic-ride",
+      "category": "Hill Country",
+      "title": "Best of Ella Scenic Journey",
+      "image": "/assets/images/ella-nine-arch.webp",
+      "discount": "10% off",
+      "duration": "3 days and 2 nights",
+      "feature": "Nine Arch Bridge, train route, viewpoints",
+      "season": "Feb - Jun",
+      "bookBy": "Book by 16 Sep 2026",
+      "rating": 4.9
+    },
+    {
+      "id": "south-coast-escape",
+      "category": "Beach",
+      "title": "Best of South Coast Escape",
+      "image": "/assets/images/mirissa-beach.webp",
+      "discount": "10% off",
+      "duration": "5 days and 4 nights",
+      "feature": "Whale watching and beach hopping included",
+      "season": "Nov - Apr",
+      "bookBy": "Book by 01 Oct 2026",
+      "rating": 4.8
+    },
+    {
+      "id": "yala-wildlife",
+      "category": "Wildlife",
+      "title": "Best of Yala Wildlife Safari",
+      "image": "/assets/images/yala-national-park.webp",
+      "discount": "10% off",
+      "duration": "3 days and 2 nights",
+      "feature": "Jeep safari and park ticket support",
+      "season": "Dec - Jul",
+      "bookBy": "Book by 21 Sep 2026",
+      "rating": 4.9
+    },
+    {
+      "id": "galle-heritage-coast",
+      "category": "Cultural",
+      "title": "Best of Galle Heritage Coast",
+      "image": "/assets/images/galle.jpg",
+      "discount": "10% off",
+      "duration": "4 days and 3 nights",
+      "feature": "Fort walk, boutique stays, coastal drive",
+      "season": "All year",
+      "bookBy": "Book by 30 Sep 2026",
+      "rating": 4.6
+    },
+    {
+      "id": "tea-country-retreat",
+      "category": "Wellness",
+      "title": "Best of Tea Country Retreat",
+      "image": "/assets/images/Retreat.jpg",
+      "discount": "10% off",
+      "duration": "4 days and 3 nights",
+      "feature": "Tea trails, cool climate, relaxed pacing",
+      "season": "Jan - Jun",
+      "bookBy": "Book by 12 Sep 2026",
+      "rating": 4.5
+    },
+    {
+      "id": "unawatuna-leisure",
+      "category": "Beach",
+      "title": "Best of Unawatuna Leisure",
+      "image": "/assets/images/Unawatuna.jpg",
+      "discount": "10% off",
+      "duration": "4 days and 3 nights",
+      "feature": "Coastal stays, sunset spots, local food",
+      "season": "Nov - May",
+      "bookBy": "Book by 26 Sep 2026",
+      "rating": 4.6
+    },
+    {
+      "id": "airport-island-loop",
+      "category": "Adventure",
+      "title": "Best of Island Loop Transfer Tour",
+      "image": "/assets/images/Loop.jpg",
+      "discount": "10% off",
+      "duration": "7 days and 6 nights",
+      "feature": "Airport pickup and multi-city route plan",
+      "season": "All year",
+      "bookBy": "Book by 09 Oct 2026",
+      "rating": 4.7
+    },
+    {
+      "id": "family-fun-roundtrip",
+      "category": "Family",
+      "title": "Best of Family Round Tour",
+      "image": "/assets/images/family-activities.webp",
+      "discount": "10% off",
+      "duration": "6 days and 5 nights",
+      "feature": "Family-friendly hotels and easy pacing",
+      "season": "School holidays",
+      "bookBy": "Book by 19 Sep 2026",
+      "rating": 4.8
+    },
+    {
+      "id": "friends-adventure-trail",
+      "category": "Adventure",
+      "title": "Best of Friends Adventure Trail",
+      "image": "/assets/images/friends-together.webp",
+      "discount": "10% off",
+      "duration": "5 days and 4 nights",
+      "feature": "Mixed beaches, hills and activity stops",
+      "season": "Dec - May",
+      "bookBy": "Book by 03 Oct 2026",
+      "rating": 4.7
+    },
+    {
+      "id": "fully-custom-lanka",
+      "category": "Custom",
+      "title": "Best of Fully Customized Sri Lanka",
+      "image": "/assets/images/adventure.webp",
+      "discount": "Tailored",
+      "duration": "Flexible duration",
+      "feature": "Your route, your pace, your budget",
+      "season": "All year",
+      "bookBy": "Book anytime",
+      "rating": 5
+    }
+  ],
+  "vehicles": [
+    {
+      "id": "mini-car",
+      "name": "Mini Car",
+      "image": "/assets/images/mini-car.webp",
+      "tag": "Compact",
+      "seats": "2-3 passengers",
+      "bags": "2 bags",
+      "transmission": "Automatic / Manual",
+      "bestFor": "Airport runs and short city rides",
+      "accent": "teal"
+    },
+    {
+      "id": "sedan",
+      "name": "Sedan",
+      "image": "/assets/images/sedan.webp",
+      "tag": "Popular",
+      "seats": "3-4 passengers",
+      "bags": "3 bags",
+      "transmission": "Automatic",
+      "bestFor": "Couples and business comfort",
+      "accent": "blue"
+    },
+    {
+      "id": "mini-van",
+      "name": "Mini Van",
+      "image": "/assets/images/mini-van.webp",
+      "tag": "Family",
+      "seats": "5-7 passengers",
+      "bags": "5 bags",
+      "transmission": "Automatic",
+      "bestFor": "Family tours and extra luggage",
+      "accent": "amber"
+    },
+    {
+      "id": "high-roof",
+      "name": "High Roof Van",
+      "image": "/assets/images/high-roof.webp",
+      "tag": "Group",
+      "seats": "8-12 passengers",
+      "bags": "8+ bags",
+      "transmission": "Automatic",
+      "bestFor": "Large groups and island tours",
+      "accent": "navy"
+    }
+  ],
+  "gallery": [
+    {
+      "category": "destinations",
+      "img": "/assets/images/sigiriya-fortress.webp",
+      "title": "Sigiriya Rock Fortress",
+      "desc": "Ancient wonder of Sri Lanka"
+    },
+    {
+      "category": "destinations",
+      "img": "/assets/images/mirissa-beach.webp",
+      "title": "Mirissa Beach",
+      "desc": "Tropical paradise"
+    },
+    {
+      "category": "destinations",
+      "img": "/assets/images/ella-nine-arch.webp",
+      "title": "Ella Hills",
+      "desc": "Misty mountain beauty"
+    },
+    {
+      "category": "destinations",
+      "img": "/assets/images/galle.jpg",
+      "title": "Galle Fort",
+      "desc": "Colonial heritage site"
+    },
+    {
+      "category": "destinations",
+      "img": "/assets/images/ella-nine-arch.webp",
+      "title": "Nine Arch Bridge",
+      "desc": "Architectural marvel"
+    },
+    {
+      "category": "destinations",
+      "img": "/assets/images/kandy-temple.webp",
+      "title": "Temple of the Tooth",
+      "desc": "Sacred Buddhist temple"
+    },
+    {
+      "category": "mahi-maps",
+      "img": "/assets/tours/mahi 1.webp",
+      "title": "Mahi Map 1",
+      "desc": "Route details"
+    },
+    {
+      "category": "mahi-maps",
+      "img": "/assets/tours/mahi 2.webp",
+      "title": "Mahi Map 2",
+      "desc": "Route details"
+    },
+    {
+      "category": "mahi-maps",
+      "img": "/assets/tours/mahi 3.webp",
+      "title": "Mahi Map 3",
+      "desc": "Route details"
+    },
+    {
+      "category": "mahi-maps",
+      "img": "/assets/tours/mahi 4.webp",
+      "title": "Mahi Map 4",
+      "desc": "Route details"
+    },
+    {
+      "category": "mahi-maps",
+      "img": "/assets/tours/mahi 5.webp",
+      "title": "Mahi Map 5",
+      "desc": "Route details"
+    },
+    {
+      "category": "mahi-maps",
+      "img": "/assets/tours/mahi 6.webp",
+      "title": "Mahi Map 6",
+      "desc": "Route details"
+    },
+    {
+      "category": "mahi-maps",
+      "img": "/assets/tours/mahi 7.webp",
+      "title": "Mahi Map 7",
+      "desc": "Route details"
+    },
+    {
+      "category": "mahi-maps",
+      "img": "/assets/tours/mahi 8.webp",
+      "title": "Mahi Map 8",
+      "desc": "Route details"
+    },
+    {
+      "category": "mahi-maps",
+      "img": "/assets/tours/mahi 9.webp",
+      "title": "Mahi Map 9",
+      "desc": "Route details"
+    },
+    {
+      "category": "mahi-maps",
+      "img": "/assets/tours/mahi 11.webp",
+      "title": "Mahi Map 11",
+      "desc": "Route details"
+    },
+    {
+      "category": "mahi-maps",
+      "img": "/assets/tours/mahi 12.webp",
+      "title": "Mahi Map 12",
+      "desc": "Route details"
+    },
+    {
+      "category": "mahi-maps",
+      "img": "/assets/tours/mahi 13.webp",
+      "title": "Mahi Map 13",
+      "desc": "Route details"
+    },
+    {
+      "category": "tours",
+      "img": "/assets/images/yala-national-park.webp",
+      "title": "Wildlife Safari",
+      "desc": "Yala National Park"
+    },
+    {
+      "category": "tours",
+      "img": "/assets/images/contacthero.jpg",
+      "title": "Tea Plantation Tour",
+      "desc": "Hill country experience"
+    },
+    {
+      "category": "tours",
+      "img": "/assets/images/mirissa-beach.webp",
+      "title": "Whale Watching",
+      "desc": "Mirissa coast"
+    },
+    {
+      "category": "tours",
+      "img": "/assets/images/ella-nine-arch.webp",
+      "title": "Train Journey",
+      "desc": "Kandy to Ella scenic route"
+    },
+    {
+      "category": "travelers",
+      "img": "/assets/images/friends-together.webp",
+      "title": "Happy Travelers",
+      "desc": "Making memories"
+    },
+    {
+      "category": "travelers",
+      "img": "/assets/images/family-activities.webp",
+      "title": "Family Adventure",
+      "desc": "Creating lasting bonds"
+    },
+    {
+      "category": "travelers",
+      "img": "/assets/images/vehicleshero.jpg",
+      "title": "Group Tour",
+      "desc": "Friends exploring together"
+    },
+    {
+      "category": "travelers",
+      "img": "/assets/images/weekend-adventures.webp",
+      "title": "Romantic Getaway",
+      "desc": "Couples retreat"
+    },
+    {
+      "category": "destinations",
+      "img": "/assets/images/Unawatuna.jpg",
+      "title": "Unawatuna Beach",
+      "desc": "Crystal clear waters"
+    },
+    {
+      "category": "destinations",
+      "img": "/assets/images/yala-national-park.webp",
+      "title": "Yala National Park",
+      "desc": "Wildlife wonderland"
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How do I book a tour?",
+      "answer": "Simply choose a package on our Tours page or contact us with your travel dates. We will confirm vehicle type, route, and schedule before finalizing your booking."
+    },
+    {
+      "question": "Can I customize my itinerary?",
+      "answer": "Yes. We can tailor stops, pacing, and destinations based on your interests, budget, and available days."
+    },
+    {
+      "question": "What is included in the tour cost?",
+      "answer": "Tour pricing typically includes vehicle, driver, fuel, and route assistance. Tickets, accommodation, and meals are added based on your selected package."
+    },
+    {
+      "question": "Do you provide airport transfers?",
+      "answer": "Yes. We provide airport pickup and drop-off services with flight tracking to keep your transfer smooth even if arrival times change."
+    },
+    {
+      "question": "Is Sri Lanka safe for travelers?",
+      "answer": "Sri Lanka is a welcoming destination. Our team prioritizes safe routes, responsible driving, and clear planning to ensure secure travel for all guests."
+    },
+    {
+      "question": "What types of vehicles do you offer?",
+      "answer": "Our fleet includes compact Mini Cars, spacious Sedans, 7-seater Mini Vans, and 12-seater High Roof Vans to accommodate any group size."
+    },
+    {
+      "question": "Do you offer multi-day island tours?",
+      "answer": "Yes, we specialize in multi-day itineraries that cover popular destinations like Sigiriya, Kandy, Ella, and the Southern coast."
+    },
+    {
+      "question": "How can I pay for my booking?",
+      "answer": "We accept cash payments in local currency (LKR) or major foreign currencies (USD/EUR/GBP) at the time of your journey."
+    }
+  ],
+  "testimonials": [
+    {
+      "name": "Emma R.",
+      "country": "United Kingdom",
+      "title": "Perfectly planned island route",
+      "message": "From airport pickup to our final beach stop, everything was on time and stress-free. Our driver suggested great local spots we would have missed.",
+      "rating": 5
+    },
+    {
+      "name": "Nimal P.",
+      "country": "Sri Lanka",
+      "title": "Very professional team",
+      "message": "Clear communication, clean vehicle, and fair pricing. The itinerary was adjusted quickly when our plans changed, which helped a lot.",
+      "rating": 5
+    },
+    {
+      "name": "Sofia M.",
+      "country": "Italy",
+      "title": "Safe and comfortable travel",
+      "message": "As a family with kids, comfort and safety mattered most. Mahi Maps delivered both and made our round trip smooth across multiple cities.",
+      "rating": 5
+    }
+  ]
+}

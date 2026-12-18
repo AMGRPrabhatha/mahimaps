@@ -1,0 +1,2 @@
+import {defineConfig} from '@playwright/test';
+export default defineConfig({testDir:'tests/local-workflow',outputDir:'test-results-local-workflow',workers:1,fullyParallel:false,timeout:240000,use:{actionTimeout:15000,navigationTimeout:30000,baseURL:'http://localhost:3000',trace:'retain-on-failure',viewport:{width:1440,height:1000}},webServer:{command:'npm run dev:local',url:'http://localhost:3000/login',reuseExistingServer:true,env:{NODE_ENV:'development',CI:'false'}}});

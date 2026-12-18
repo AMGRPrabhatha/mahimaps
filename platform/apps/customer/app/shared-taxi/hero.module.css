@@ -1,0 +1,8 @@
+/* Limit only the coastal fallback to the visible mobile photo band. */
+@media (max-width: 700px) {
+  .coastalArtwork:global(.service-banner-photo) {
+    max-height: 244px;
+    object-position: 23% center;
+    mask-image: linear-gradient(#000 88%, transparent);
+  }
+}
