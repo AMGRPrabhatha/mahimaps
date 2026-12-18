@@ -42,19 +42,21 @@ export const fallbackTours: Content[] = legacy.tours.map(t => ({ kind: 'tour', s
 export const sharedFaqs = [{ question: 'Is my taxi confirmed when I submit a request?', answer: 'No. Our team manually arranges compatible journeys and drivers. We send you a personalized quotation, and confirm your booking separately after you accept.' }, { question: 'Will there be other pickups?', answer: 'Shared journeys may include other passengers and additional pickup and drop-off stops along a compatible route. Your quotation explains your proposed journey.' }, { question: 'How much luggage can I bring?', answer: 'Tell us your small and large bag counts when requesting. We check luggage capacity before confirming your vehicle.' }, { question: 'Can I request a child seat or accessible vehicle?', answer: 'Yes. Add your requirements to the form so our team can check suitable arrangements. Availability must be confirmed.' }, { question: 'Can I travel privately instead?', answer: 'Yes. Choose a private transfer for exclusive use of a vehicle. Return taxi arrangements are also available on request.' }];
 export const fallbackServices: Content[] = [{ kind: 'service', slug: 'private-transfers', title: 'Private & airport transfers', summary: 'A comfortable beginning, a seamless onward journey.', image_url: '/assets/images/airport.jpg', body: [], metadata: {} }, { kind: 'service', slug: 'island-tours', title: 'Personalized island tours', summary: 'Your route, your pace, your interests.', image_url: '/assets/images/friends-together.webp', body: [], metadata: {} }, { kind: 'service', slug: 'vehicle-categories', title: 'Space for your people', summary: 'Explore our vehicle categories and tell us what you need.', image_url: '/assets/images/mini-van.webp', body: [], metadata: {} }];
 const readEntries=cache(async(kind:string)=>{const{data,error}=await(await db()).from('content_entries').select('*').eq('kind',kind).eq('status','published').order('sort_order');if(error)throw new Error('Published content could not be loaded');return(data||[])as Content[]});
-const sharedLocalContent=()=>process.env.MAHIMAPS_LOCAL_TESTING==='1';
+const bundledPublicContentEnabled=()=>process.env.MAHIMAPS_LOCAL_TESTING==='1'
+    ||process.env.MAHIMAPS_BUNDLED_PUBLIC_CONTENT==='true';
 const fallbackEntries=(kind:string)=>kind==='tour'?fallbackTours:kind==='destination'?destinations:kind==='service'?fallbackServices:[];
-// The shared preview borrows the ordinary site's baseline. Explicit local publications
-// override matching items and append new ones; configured production uses only its CMS.
-function applyLocalContent<T>(baseline:T[], published:T[], key:(item:T)=>string):T[]{
+// Only use the curated site defaults in previews or when an operator opts in.
+// Published CMS items replace matching bundled records and may append new ones.
+function mergePublicContent<T>(baseline:T[], published:T[], key:(item:T)=>string):T[]{
  const overrides=new Map(published.map(item=>[key(item),item]));
  const restored=baseline.map(item=>{const id=key(item),replacement=overrides.get(id);overrides.delete(id);return replacement??item});
  return [...restored,...overrides.values()];
 }
 export async function entries(kind:string):Promise<Content[]>{
- if(!configured())return fallbackEntries(kind);
+ const bundled=fallbackEntries(kind);
+ if(!configured())return bundled;
  const published=await readEntries(kind);
- return sharedLocalContent()?applyLocalContent(fallbackEntries(kind),published,item=>item.slug):published;
+ return bundledPublicContentEnabled()&&bundled.length?mergePublicContent(bundled,published,item=>item.slug):published;
 }
 const readSetting=cache(async(key:string)=>{const{data,error}=await(await db()).from('site_settings').select('value').eq('key',key).eq('public',true).maybeSingle();if(error)throw new Error('Website settings could not be loaded');return data?.value});
 export async function setting<T>(key:string,fallback:T):Promise<T>{if(!configured())return fallback;const value=await readSetting(key);if(value===undefined||value===null)return fallback;if(typeof fallback==='object'&&!Array.isArray(fallback)&&typeof value==='object'&&!Array.isArray(value))return{...fallback,...value};return value;}
@@ -145,7 +147,7 @@ const galleryPageCovers = new Map<string, GalleryPageCover>([
 
 function galleryWithFallback(presentation: GalleryPresentation, published: GalleryPhoto[] = []): GalleryPhoto[] {
     const fallback = fallbackGallery();
-    const photos = published.length ? applyLocalContent(fallback, published, item => item.url) : fallback;
+    const photos = published.length ? mergePublicContent(fallback, published, item => item.url) : fallback;
     if (presentation !== "gallery-page") return photos;
     const untouchedFallback = new Set(fallback);
     // Resolve CMS precedence by original URL before choosing alternate art for this page.
@@ -163,12 +165,12 @@ export async function gallery(presentation: GalleryPresentation = "default"):Pro
  const {data,error}=await(await db()).from('media_assets').select('id,url,title,alt,caption,category,variants').eq('published',true).order('sort_order');
  if(error)throw new Error('Gallery could not be loaded');
  const published:GalleryPhoto[]=(data??[]).map(i=>({...i,thumbnail_url:i.variants?.thumbnail}));
- return sharedLocalContent()?galleryWithFallback(presentation,published):published;
+ return bundledPublicContentEnabled()?galleryWithFallback(presentation,published):published;
 }
 export { legacy };
 export async function faqItems(){
  const fallback=[...sharedFaqs,...legacy.faqs];
  if(!configured())return fallback;
  const published=(await entries('faq')).map(item=>({question:item.title,answer:item.summary}));
- return sharedLocalContent()?applyLocalContent(fallback,published,item=>item.question):published;
+ return bundledPublicContentEnabled()?mergePublicContent(fallback,published,item=>item.question):published;
 }

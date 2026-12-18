@@ -17,6 +17,7 @@ Copy `.env.example` into each app's `.env.local`; use secret storage in Vercel. 
 | CONTENT_PREVIEW_SECRET | both server | matching generated secret, 15-minute draft preview signatures |
 | REVALIDATION_SECRET | both server | matching generated secret for admin → customer invalidation |
 | INDEXING_ENABLED | customer | false in local/staging; true only on approved canonical production |
+| MAHIMAPS_BUNDLED_PUBLIC_CONTENT | customer | Optional, defaults off when the CMS is configured. Set to true to serve bundled tours, destinations, services, Gallery and FAQs alongside published CMS records. Matching published records take precedence; private/draft content, policies, and account data are unchanged. Disable after an audited CMS-only handoff. |
 | REQUIRE_DOCUMENT_SCAN | admin | true in production to fail closed for unscanned private PDFs |
 | DOCUMENT_SCAN_URL / DOCUMENT_SCAN_TOKEN | admin server | optional approved HTTPS binary scanner endpoint/token; required to accept private PDFs when flag true |
 | SMS_NOTIFICATIONS_ENABLED | admin | false until Messaging Service is configured and tested |
