@@ -257,24 +257,38 @@ html{scroll-padding-top:120px}body{background:var(--ivory);background-image:none
 @media(prefers-reduced-motion:reduce){.site-header .nav-links>a,.site-header .nav-more>summary{transition:none}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.site-header{background:var(--soft-white)}}
 
-/* Compact Customer menu: separate glass controls on phones, with a short right-hand panel. */
-.site-header .mobile-menu,.site-header .mobile-menu[hidden],.mobile-nav-backdrop{display:none}
+/* Compact Customer navigation: separate floating buttons, full-height right-hand menu. */
+.site-header .mobile-menu{display:none}
 @media(max-width:1100px){
  .site-header .nav-row{z-index:1}
- .site-header:has(.menu-button[aria-expanded="true"]){-webkit-backdrop-filter:none;backdrop-filter:none}
- .mobile-nav-backdrop{display:block;position:fixed;inset:0;z-index:0;background:rgba(37,43,37,.18);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
- .site-header .mobile-menu:not([hidden]){display:flex;flex-direction:column;position:absolute;inset-inline-start:auto;inset-inline-end:18px;top:calc(100% + 7px);width:min(21rem,calc(100% - 36px));max-height:calc(100vh - 92px);max-height:calc(100dvh - 92px - env(safe-area-inset-bottom,0px));min-width:0;padding:12px 13px 13px;overflow:hidden;border:1px solid rgba(255,255,255,.94);border-radius:23px;background:rgba(255,253,251,.95);box-shadow:0 16px 58px rgba(37,43,37,.20),inset 0 1px 0 white;-webkit-backdrop-filter:blur(20px) saturate(135%);backdrop-filter:blur(20px) saturate(135%)}
- .mobile-menu-label{margin:2px 9px 6px;color:var(--muted);font-size:.66rem;text-transform:uppercase;letter-spacing:.14em;font-weight:800}
- .mobile-menu-links{list-style:none;min-height:0;overflow:auto;overscroll-behavior:contain;margin:0;padding:0;font-size:.9rem;scrollbar-width:thin}
+ .site-header .mobile-menu[open]{
+  display:flex;flex-direction:column;position:fixed;inset:0 0 0 auto;color:var(--text);
+  width:min(86vw,27rem);max-width:100%;height:100vh;height:100dvh;max-height:none;margin:0;
+  padding:0;background:#fffefa;border:0;border-radius:0;box-shadow:-18px 0 52px rgba(37,43,37,.17);
+  overflow:hidden;overscroll-behavior:contain;pointer-events:auto;
+  animation:mobile-menu-in .24s ease-out both
+ }
+ .site-header .mobile-menu::backdrop{background:rgba(37,43,37,.28);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+ .mobile-menu-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-shrink:0;
+  padding:max(16px,env(safe-area-inset-top,0px)) 18px 17px;min-height:72px}
+ .mobile-menu-brand{display:flex;align-items:center;justify-content:center;min-height:44px;width:max-content;border-radius:12px}
+ .mobile-menu-brand img{width:84px;height:44px;object-fit:contain;transform:scale(1.35);mix-blend-mode:multiply}
+ .mobile-menu-close{display:grid;place-items:center;flex-shrink:0;width:44px;height:44px;padding:0;border:1px solid #e0e5e8;
+  border-radius:15px;background:#f5f7f7;color:var(--text);box-shadow:0 2px 8px rgba(37,43,37,.08)}
+ .mobile-menu-close:hover{background:#efeae4}
+ .mobile-menu-content{display:flex;flex-direction:column;flex:1;min-height:0;padding:0 18px max(20px,env(safe-area-inset-bottom,0px))}
+ .mobile-menu-links{list-style:none;flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;margin:0;padding:0;font-size:.9rem;scrollbar-width:thin}
  .mobile-menu-links a{display:flex;align-items:center;justify-content:flex-start;gap:8px;min-height:44px;padding:9px 10px;border-radius:11px;color:var(--text);font-weight:700;line-height:1.25;text-decoration:none}
  .mobile-menu-links a:hover,.mobile-menu-links a:focus-visible{background:rgba(238,227,216,.54)}
  .mobile-menu-links a:focus-visible{outline-offset:-3px}
  .mobile-menu-links a[aria-current]{color:var(--accent-ink);background:#f8f0e9}
  .mobile-menu-links a[aria-current]::after{content:'';width:7px;height:7px;border-radius:50%;background:#c67635;flex-shrink:0}
- .mobile-menu-action{flex-shrink:0;border-top:1px solid var(--line);margin-top:8px;padding-top:10px}
+ .mobile-menu-action{flex-shrink:0;border-top:1px solid var(--line);margin-top:12px;padding-top:14px}
  .site-header .mobile-menu-action>.button{display:flex;align-items:center;width:100%;min-height:44px;justify-content:space-between;gap:10px;padding:10px 15px;border-radius:24px;font-size:.8rem;color:var(--text);white-space:normal;text-align:start}
  .mobile-menu-action>.button svg{flex-shrink:0}
 }
+@keyframes mobile-menu-in{from{transform:translateX(100%)}to{transform:translateX(0)}}
+@media(prefers-reduced-motion:reduce){.site-header .mobile-menu[open]{animation:none}}
 @media(max-width:1100px){
  /* The sticky wrapper only positions the controls: no background, hit area or
     backdrop across the gap, even in WebKit over the moving homepage hero. */
@@ -300,8 +314,6 @@ html{scroll-padding-top:120px}body{background:var(--ivory);background-image:none
  .site-header .brand img{width:clamp(4.5rem,20vw,5.375rem);height:auto;max-height:2.25rem;object-fit:contain}
  .site-header .menu-button{width:44px;min-width:44px;padding:0;border-radius:50%}
  .site-header .nav-actions>.account-link,.site-header .nav-actions>.button,.site-header .nav-actions>.mobile-shared{display:none!important}
- .site-header .mobile-menu:not([hidden]){pointer-events:auto;inset-inline-end:0;width:min(20rem,100%);max-height:calc(100vh - 74px);max-height:calc(100dvh - 74px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
- .site-header .mobile-nav-backdrop{pointer-events:auto}
 }
 
 /* Mobile WebKit zooms focused text controls below 16px. Override decorative

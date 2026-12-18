@@ -17,8 +17,10 @@ export function Navigation() {
     const [openFor, setOpenFor] = useState<string | null>(null);
     const [scrolled, setScrolled] = useState(false);
     const open = openFor === path && openFor !== null;
-    const header = useRef<HTMLElement>(null);
     const toggle = useRef<HTMLButtonElement>(null);
+    const modal = useRef<HTMLDialogElement>(null);
+    const closeButton = useRef<HTMLButtonElement>(null);
+    const release = useRef<((returnFocus?: boolean) => void) | null>(null);
 
     useEffect(() => {
         const compact = window.matchMedia('(max-width: 1100px)');
@@ -37,24 +39,37 @@ export function Navigation() {
     }, []);
 
     useEffect(() => {
-        if (!open) return;
-        const leave = (event: FocusEvent) => {
-            if (event.target instanceof Node && !header.current?.contains(event.target)) setOpenFor(null);
+        const drawer = modal.current;
+        if (!open || !drawer) return;
+        const root = document.documentElement.style;
+        const body = document.body.style;
+        const rootOverflow = root.overflow;
+        const bodyOverflow = body.overflow;
+
+        drawer.showModal();
+        closeButton.current?.focus({ preventScroll: true });
+        root.overflow = 'hidden';
+        body.overflow = 'hidden';
+
+        const restore = (returnFocus = false) => {
+            if (release.current !== restore) return;
+            release.current = null;
+            root.overflow = rootOverflow;
+            body.overflow = bodyOverflow;
+            if (drawer.open) drawer.close();
+            if (returnFocus) toggle.current?.focus({ preventScroll: true });
         };
-        document.addEventListener('focusin', leave);
-        return () => document.removeEventListener('focusin', leave);
+        release.current = restore;
+        return () => restore();
     }, [open]);
 
     function close(returnFocus = false) {
+        release.current?.(returnFocus);
         setOpenFor(null);
-        if (returnFocus) toggle.current?.focus({ preventScroll: true });
     }
 
     return (
-        <header ref={header} className={'site-header' + (scrolled ? ' is-scrolled' : '')} onKeyDown={event => {
-            if (open && event.key === 'Escape') { event.preventDefault(); close(true); }
-        }}>
-            {open && <div className="mobile-nav-backdrop" aria-hidden="true" onClick={() => close(true)} />}
+        <header className={'site-header' + (scrolled ? ' is-scrolled' : '')}>
             <div className="nav-row">
                 <Link className="brand" href="/" aria-label="MahiMaps home" onClick={() => close()}><img src="/assets/images/mahi-logo.webp" alt="MahiMaps" width="104" height="52" /></Link>
                 <nav className="nav-links" aria-label="Main navigation">
@@ -64,21 +79,35 @@ export function Navigation() {
                     <Link href="/login" className="account-link"><UserRound size={17} /><span>My account</span></Link>
                     <Link className="button small" href="/shared-taxi#request">Request a taxi <ArrowUpRight size={16} /></Link>
                     <Link href="/shared-taxi" className="mobile-shared" aria-current={path === '/shared-taxi' ? 'page' : undefined} onClick={() => close()}>Shared Taxi</Link>
-                    <button ref={toggle} type="button" className="menu-button" aria-expanded={open} aria-controls="mobile-navigation" aria-label={open ? 'Close navigation' : 'Open navigation'} onClick={() => open ? close() : setOpenFor(path)}>
+                    <button ref={toggle} type="button" className="menu-button" aria-haspopup="dialog" aria-expanded={open} aria-controls="mobile-navigation" aria-label={open ? 'Close navigation' : 'Open navigation'} onClick={() => open ? close() : setOpenFor(path)}>
                         {open ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
                     </button>
                 </div>
-                <nav id="mobile-navigation" className="mobile-menu glass-panel" aria-label="Mobile navigation" hidden={!open}>
-                    <p className="mobile-menu-label" aria-hidden="true">Menu</p>
-                    <ul className="mobile-menu-links">
-                        {mobileLinks.map(([url, label]) => {
-                            const exact = path === url;
-                            const section = !exact && url !== '/' && !!path?.startsWith(url + '/');
-                            return <li key={url}><Link href={url} aria-current={exact ? 'page' : section ? 'location' : undefined} onClick={() => close(exact)}>{label}</Link></li>;
-                        })}
-                    </ul>
-                    <div className="mobile-menu-action"><Link className="button" href="/shared-taxi#request" onClick={() => close()}>Request a Shared Taxi <ArrowUpRight size={17} aria-hidden="true" /></Link></div>
-                </nav>
+                <dialog ref={modal} id="mobile-navigation" className="mobile-menu" aria-label="MahiMaps menu"
+                    onCancel={event => { event.preventDefault(); close(true); }}
+                    onClick={event => {
+                        if (event.target !== event.currentTarget) return;
+                        const rect = event.currentTarget.getBoundingClientRect();
+                        if (event.clientX < rect.left || event.clientX > rect.right
+                            || event.clientY < rect.top || event.clientY > rect.bottom) close(true);
+                    }}>
+                    <div className="mobile-menu-top">
+                        <Link className="mobile-menu-brand" href="/" aria-label="MahiMaps home" onClick={() => close(path === '/')}><img src="/assets/images/mahi-logo.webp" alt="MahiMaps" width="104" height="52" /></Link>
+                        <button ref={closeButton} type="button" className="mobile-menu-close" aria-label="Close navigation" onClick={() => close(true)}>
+                            <X size={22} aria-hidden="true" />
+                        </button>
+                    </div>
+                    <nav className="mobile-menu-content" aria-label="Mobile navigation">
+                        <ul className="mobile-menu-links">
+                            {mobileLinks.map(([url, label]) => {
+                                const exact = path === url;
+                                const section = !exact && url !== '/' && !!path?.startsWith(url + '/');
+                                return <li key={url}><Link href={url} aria-current={exact ? 'page' : section ? 'location' : undefined} onClick={() => close(exact)}>{label}</Link></li>;
+                            })}
+                        </ul>
+                        <div className="mobile-menu-action"><Link className="button" href="/shared-taxi#request" onClick={() => close()}>Request a Shared Taxi <ArrowUpRight size={17} aria-hidden="true" /></Link></div>
+                    </nav>
+                </dialog>
             </div>
         </header>
     );

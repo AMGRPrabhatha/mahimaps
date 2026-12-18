@@ -62,7 +62,15 @@ test('phone menu fits a short screen, supports keyboard and backdrop, and keeps 
     await opener.focus();
     await page.keyboard.press('Enter');
     await expect(menu).toBeVisible();
+    const drawer = page.getByRole('dialog', { name: 'MahiMaps menu' });
+    await expect(drawer.getByRole('button', { name: 'Close navigation', exact: true })).toBeFocused();
+    const sheet = (await drawer.boundingBox())!;
+    expect(sheet.y).toBeCloseTo(0, 0);
+    expect(sheet.x + sheet.width).toBeCloseTo(320, 0);
+    expect(sheet.width).toBeCloseTo(320 * .86, 0);
+    expect(sheet.height).toBeCloseTo(568, 0);
     await expect(menu.getByRole('link', { name: 'Destinations' })).toHaveAttribute('aria-current', 'location');
+    expect(await menu.getByRole('link', { name: 'Home', exact: true }).evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBeCloseTo(14.4, 1);
     await expect(menu.getByRole('link')).toHaveCount(11);
     expect(await menu.evaluate(el => el.getBoundingClientRect().right <= innerWidth && el.scrollWidth <= el.clientWidth)).toBe(true);
     await expectNoPageOverflow(page);
@@ -74,7 +82,7 @@ test('phone menu fits a short screen, supports keyboard and backdrop, and keeps 
 
     await opener.click();
     await expect(menu).toBeVisible();
-    await page.locator('.mobile-nav-backdrop').click({ position: { x: 3, y: 130 } });
+    await page.mouse.click(3, 130);
     await expect(menu).toBeHidden();
     await opener.click();
     const cta = menu.getByRole('link', { name: 'Request a Shared Taxi', exact: true });
@@ -156,4 +164,15 @@ test('compact navigation stays two independently sized glass controls before and
     await page.keyboard.press('Escape');
     await expect(menu).toBeHidden();
     await expect(menuButton).toBeFocused();
+    await menuButton.click();
+    await expect(menu).toBeVisible();
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).toBe('hidden');
+    const beforeWheel = await page.evaluate(() => window.scrollY);
+    await page.mouse.move(3, 240);
+    await page.mouse.wheel(0, 450);
+    expect(await page.evaluate(() => window.scrollY)).toBe(beforeWheel);
+    await page.getByRole('dialog', { name: 'MahiMaps menu' }).getByRole('button', { name: 'Close navigation', exact: true }).click();
+    await expect(menuButton).toBeFocused();
+    expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe('');
+    expect(await page.evaluate(() => window.scrollY)).toBe(beforeWheel);
 });
