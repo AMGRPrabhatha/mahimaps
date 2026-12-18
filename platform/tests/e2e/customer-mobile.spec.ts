@@ -77,7 +77,14 @@ test('phone menu fits a short screen, supports keyboard and backdrop, and keeps 
     await page.locator('.mobile-nav-backdrop').click({ position: { x: 3, y: 130 } });
     await expect(menu).toBeHidden();
     await opener.click();
-    await menu.getByRole('link', { name: 'Request a Shared Taxi', exact: true }).click();
+    const cta = menu.getByRole('link', { name: 'Request a Shared Taxi', exact: true });
+    expect(await cta.evaluate(link => {
+        const arrow = link.querySelector('svg')!.getBoundingClientRect();
+        const bounds = link.getBoundingClientRect();
+        return getComputedStyle(link).display === 'flex'
+            && Math.abs(arrow.top + arrow.height / 2 - bounds.top - bounds.height / 2) <= 1;
+    })).toBe(true);
+    await cta.click();
     await expect(page).toHaveURL(/\/shared-taxi#request$/);
     await expect(menu).toBeHidden();
     await expect(page.getByLabel('Pickup town or city', { exact: true })).toBeVisible();
