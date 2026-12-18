@@ -1,42 +1,16 @@
 {
-  "name": "tours",
-  "version": "1.0.0",
-  "description": "",
-  "main": "script.js",
+  "name": "mahimaps",
+  "version": "2.0.0",
+  "private": true,
   "scripts": {
-    "start": "node server.js",
-    "dev": "vite",
-    "dev:full": "sh -c 'npm run server & npm run dev'",
-    "build": "vite build && mkdir -p dist/assets && cp -R assets/images dist/assets/images && cp -R assets/tours dist/assets/tours",
-    "preview": "vite preview",
-    "server": "node server.js",
-    "dev:legacy": "vite",
-    "dev:full:legacy": "sh -c 'npm run server & npm run dev:legacy'",
+    "dev": "npm --prefix platform run dev",
+    "dev:platform": "npm --prefix platform run dev",
     "dev:admin": "npm --prefix platform run dev:admin",
-    "build:platform": "npm --prefix platform run build",
-    "dev:admin:preview": "npm --prefix platform run dev:admin:preview",
     "dev:local": "npm --prefix platform run dev:local",
-    "reset:local": "npm --prefix platform run reset:local",
-    "dev:platform": "npm --prefix platform run dev"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "commonjs",
-  "dependencies": {
-    "body-parser": "^2.2.2",
-    "cors": "^2.8.6",
-    "dotenv": "^17.2.4",
-    "express": "^5.2.1",
-    "framer-motion": "^12.38.0",
-    "lucide-react": "^1.14.0",
-    "nodemailer": "^8.0.1",
-    "react": "^19.2.6",
-    "react-dom": "^19.2.6",
-    "react-router-dom": "^7.15.0"
-  },
-  "devDependencies": {
-    "@vitejs/plugin-react": "^6.0.1",
-    "vite": "^8.0.11"
+    "dev:admin:preview": "npm --prefix platform run dev:admin:preview",
+    "build": "npm --prefix platform run build --workspace @mahimaps/customer",
+    "build:platform": "npm --prefix platform run build",
+    "start": "npm --prefix platform run start --workspace @mahimaps/customer",
+    "reset:local": "npm --prefix platform run reset:local"
   }
 }

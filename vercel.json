@@ -2,7 +2,9 @@
   "version": 2,
   "git": {
     "deploymentEnabled": {
-      "release/mahimaps-v2": false
+      "release/mahimaps-v2": false,
+      "retire/mahimaps-legacy": false,
+      "main": false
     }
   }
 }

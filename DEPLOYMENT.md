@@ -1,6 +1,6 @@
 # Deployment and rollback
 
-This repository is prepared for two independently deployable applications. Nothing has been deployed or connected to production DNS. Complete staging acceptance before requesting cutover approval.
+This source candidate retires the old root Vite and Express app. It does not move the current production deployment or DNS. Keep the existing Ready deployment for traffic rollback and complete staging acceptance before requesting cutover approval.
 
 ## Vercel projects
 
@@ -19,6 +19,16 @@ Use two projects from the repository. Keep the shared core dependency available;
 Select a supported Node runtime compatible with Next 16 (Node 22 LTS is appropriate; confirm available Vercel runtime at deployment). Supply per-environment values from `platform/docs/ENVIRONMENT.md`. These are instructions to validate in a preview build; no Vercel build has been executed remotely. Monorepo deployment is intentional: each app builds independently and both use one authoritative database history. To create separate repositories later, copy the app and versioned shared package into each repository, keep migrations in one designated owner repository and adjust workspace dependency paths; external repository creation requires authorization.
 
 Protect staging/preview URLs with Vercel deployment protection or equivalent and set `INDEXING_ENABLED=false`. Do not give previews production credentials. Keep the admin noindex and authenticated at all times; robots is not access control. Configure exact Auth callback/confirm origins and SMTP invitation templates for every environment.
+
+## Retiring the legacy app safely
+
+The original GitHub main revision before retirement is 94735cdfbb86f81aded4c85d89a9bb44d91bb3e7. Record the actual Ready deployment ID and production branch. The domain may still serve an older Vite deployment even when GitHub contains Next source. Preview Customer before switching traffic. On the Customer project, remove old Vite build/output overrides such as dist, use the Next.js preset and leave the Next output at its default. A fresh staging project and the existing production alias must remain separate until acceptance.
+
+Confirm commercial-use eligibility for the account/team before a business launch. The Admin source still schedules a once-per-minute worker; plan limits may reject it. Verify supported hosting and scheduling before launch, or design and authorize a separate compliant scheduler. Do not remove the working app, switch the production branch, or change DNS just because the cleanup commit builds locally.
+
+### Temporary GitHub-only release hold
+
+This candidate sets Git-triggered Vercel deployments off for main, the release branch and the retirement branch in all three relevant source roots: repository root, Customer and Admin. The production domain may continue serving its exact existing Ready deployment during a GitHub-only merge. The hold does not configure the hosting tenant, disable manual deploys, or affect other branch names. Inspect the actual projects and integrations; remove the main hold only in a separately authorized and staged cutover.
 
 ## Database and durable worker
 
