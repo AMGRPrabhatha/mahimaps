@@ -2,3 +2,38 @@ node_modules/
 dist/
 .env
 .DS_Store
+
+# Isolated admin preview browser artifacts
+platform/test-results-admin-preview/
+
+# Isolated shared local testing data and build output
+platform/.local-testing/
+platform/apps/customer/.next-local-testing/
+platform/test-results-local-workflow/
+
+# Local credentials, provider metadata, and generated artifacts
+.env.*
+!.env.example
+.vercel/
+.next/
+.next-*/
+*.tsbuildinfo
+*.bak
+*.backup
+*.key
+*.pem
+*.p12
+*.pfx
+*.dump
+*.pgdump
+/platform/supabase/.temp/
+/platform/supabase/.branches/
+/platform/test-results/
+/platform/playwright-report/
+/platform/docs/**/*.png
+/platform/docs/**/*.jpg
+/platform/docs/**/*.jpeg
+/platform/docs/**/*.webp
+/platform/docs/performance-*.json
+/platform/docs/created-files.json
+/platform/docs/completion-changes.json

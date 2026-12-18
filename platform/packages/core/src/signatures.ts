@@ -1,0 +1,6 @@
+import {createHmac,timingSafeEqual} from 'node:crypto';
+export function signedPreview(id:string,secret:string,now=Date.now()){const expires=Math.floor(now/1000)+900;const signature=createHmac('sha256',secret).update(`preview:${id}:${expires}`).digest('hex');return `${expires}.${signature}`}
+export function verifyPreview(id:string,token:string,secret:string,now=Date.now()){const[expiry,signature]=token.split('.');if(!/^\d+$/.test(expiry)||!signature||Number(expiry)<now/1000||Number(expiry)>now/1000+901)return false;const expected=createHmac('sha256',secret).update(`preview:${id}:${expiry}`).digest('hex');const a=Buffer.from(signature),b=Buffer.from(expected);return a.length===b.length&&timingSafeEqual(a,b)}
+export function validBearer(actual:string|null,secret:string|undefined){if(!secret)return false;const a=Buffer.from(actual||''),b=Buffer.from('Bearer '+secret);return a.length===b.length&&timingSafeEqual(a,b)}
+export function twilioSignature(url:string,params:Record<string,string>,secret:string){return createHmac('sha1',secret).update(url+Object.keys(params).sort().map(k=>k+params[k]).join('')).digest('base64')}
+export function verifyTwilio(url:string,params:Record<string,string>,signature:string,secret:string){const a=Buffer.from(signature),b=Buffer.from(twilioSignature(url,params,secret));return a.length===b.length&&timingSafeEqual(a,b)}

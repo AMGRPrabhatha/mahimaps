@@ -1,0 +1,13 @@
+{
+  "name": "@mahimaps/customer",
+  "version": "2.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --port 3000",
+    "build": "next build --webpack",
+    "start": "next start --port 3000"
+  },
+  "dependencies": {
+    "@mahimaps/core": "*"
+  }
+}

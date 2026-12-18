@@ -1,0 +1,58 @@
+{
+  "name": "mahimaps-platform",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "predev": "node scripts/check-dev-ports.mjs 3000",
+    "dev": "npm run dev -w @mahimaps/customer",
+    "dev:admin": "npm run dev -w @mahimaps/admin",
+    "build": "npm run build -w @mahimaps/customer && npm run build -w @mahimaps/admin",
+    "typecheck": "tsc --noEmit -p apps/customer && tsc --noEmit -p apps/admin && tsc --noEmit -p dev/admin-preview && tsc --noEmit -p dev/local-testing",
+    "lint": "eslint apps packages tests scripts dev --max-warnings=0",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "test:db": "node scripts/test-db.mjs",
+    "import:content": "node scripts/import-content.mjs",
+    "dev:admin:preview": "node scripts/admin-preview.mjs --local-preview",
+    "test:admin:preview": "playwright test -c playwright.preview.config.ts",
+    "dev:local": "node scripts/local-testing.mjs --local-preview",
+    "reset:local": "node scripts/reset-local-testing.mjs --local-preview",
+    "test:local:workflow": "playwright test -c playwright.local-workflow.config.ts"
+  },
+  "dependencies": {
+    "@fontsource-variable/manrope": "^5.3.2",
+    "@hookform/resolvers": "^5.2.0",
+    "@radix-ui/react-slot": "^1.2.3",
+    "@supabase/ssr": "^0.8.0",
+    "@supabase/supabase-js": "^2.86.0",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "lucide-react": "^0.577.0",
+    "motion": "^12.23.0",
+    "next": "^16.0.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-hook-form": "^7.66.0",
+    "server-only": "^0.0.1",
+    "tailwind-merge": "^3.4.0",
+    "zod": "^4.1.0",
+    "sharp": "0.35.6"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.0",
+    "@tailwindcss/postcss": "^4.1.0",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "embedded-postgres": "^19.0.0-beta.20",
+    "eslint": "^9.39.0",
+    "eslint-config-next": "^16.0.0",
+    "pg": "^8.16.0",
+    "tailwindcss": "^4.1.0",
+    "typescript": "^5.9.0",
+    "vitest": "^4.0.0"
+  }
+}

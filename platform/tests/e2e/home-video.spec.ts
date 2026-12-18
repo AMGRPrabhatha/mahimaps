@@ -1,0 +1,22 @@
+import {test,expect} from '@playwright/test';
+test('hero video stops offscreen, resumes on return and preserves a manual pause',async({page})=>{
+ await page.addInitScript(()=>sessionStorage.setItem('mahimaps:shared-taxi-welcome','dismissed'));
+ await page.emulateMedia({reducedMotion:'no-preference'});await page.goto('/');
+ const video=page.locator('.home-arrival-video');
+ await expect.poll(()=>video.evaluate(v=>(v as HTMLVideoElement).videoWidth)).toBe(1920);
+ await expect.poll(()=>video.evaluate(v=>(v as HTMLVideoElement).paused)).toBe(false);
+ await page.evaluate(()=>scrollTo({top:1500,behavior:'instant'}));
+ await expect.poll(()=>video.evaluate(v=>(v as HTMLVideoElement).paused)).toBe(true);
+ const stopped=await video.evaluate(v=>(v as HTMLVideoElement).currentTime);await page.waitForTimeout(300);
+ expect(await video.evaluate(v=>(v as HTMLVideoElement).currentTime)).toBeCloseTo(stopped,1);
+ await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
+ await expect.poll(()=>video.evaluate(v=>(v as HTMLVideoElement).paused)).toBe(false);
+ await page.getByRole('button',{name:'Pause hero video',exact:true}).click();
+ await page.evaluate(()=>scrollTo({top:1500,behavior:'instant'}));await page.waitForTimeout(200);await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));await page.waitForTimeout(300);
+ expect(await video.evaluate(v=>(v as HTMLVideoElement).paused)).toBe(true);
+ await page.getByRole('button',{name:'Play hero video',exact:true}).click();await expect.poll(()=>video.evaluate(v=>(v as HTMLVideoElement).paused)).toBe(false);
+ await page.emulateMedia({reducedMotion:'reduce'});await expect.poll(()=>video.evaluate(v=>(v as HTMLVideoElement).paused)).toBe(true);
+ await expect(page.locator('.quick-request form')).toBeVisible();
+ expect(await page.locator('.home-arrival .quick-request').evaluate(el=>getComputedStyle(el).backdropFilter)).toBe('none');
+ expect(await page.locator('body').evaluate(el=>el.scrollWidth<=innerWidth)).toBe(true);
+});

@@ -1,0 +1,5 @@
+import {readdir,readFile} from 'node:fs/promises';
+import {join} from 'node:path';
+const forbidden=['mahimaps_local_preview','createPreviewStore','Enter Local Preview','Local Preview Mode','preview_accept_quote','mahimaps_local_customer','Simulated local OTP','createLocalService','__MAHI_LOCAL_SECRET__','development_code','/dev/local-testing/'];
+async function scan(root){let total=0;for(const entry of await readdir(root,{withFileTypes:true})){const path=join(root,entry.name);if(entry.isDirectory())total+=await scan(path);else if(/\.(js|json|html)$/.test(entry.name)){const body=await readFile(path,'utf8');for(const marker of forbidden)if(body.includes(marker))throw new Error(`Preview marker ${marker} in production output ${path}`);total++}}return total}
+for(const app of ['customer','admin']){let count=0;for(const folder of ['server','static'])count+=await scan(`apps/${app}/.next/${folder}`);process.stdout.write(`${app}: ${count} production files checked; no preview authentication, mock store or local entry markers.\n`)}

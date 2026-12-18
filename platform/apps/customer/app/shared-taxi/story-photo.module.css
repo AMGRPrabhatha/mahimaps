@@ -1,0 +1,14 @@
+/* Keep the supplied surf photo intact at this booking slot only. */
+.figure:global(.booking-story-photo) > img {
+    display: block;
+    aspect-ratio: auto;
+    height: auto;
+    max-height: none;
+}
+
+.caption {
+    margin: 8px 0 0;
+    color: var(--muted);
+    font-size: .81rem;
+    line-height: 1.5;
+}

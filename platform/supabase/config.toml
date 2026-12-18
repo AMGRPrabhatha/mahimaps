@@ -1,0 +1,13 @@
+project_id = "mahimaps-local"
+[api]
+enabled = true
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+[db]
+major_version = 17
+[auth]
+site_url = "http://localhost:3000"
+additional_redirect_urls = ["http://localhost:3000/auth/callback", "http://localhost:3001/auth/callback", "http://localhost:3000/auth/confirm", "http://localhost:3001/auth/confirm"]
+[auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true
