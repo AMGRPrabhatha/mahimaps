@@ -3,6 +3,7 @@ import { createServerClient } from '@supabase/ssr';
 import { createClient } from '@supabase/supabase-js';
 import { cookies, headers } from 'next/headers';
 import { createHash } from 'node:crypto';
+import { isIP } from 'node:net';
 import type { Role } from './validation';
 export const configured = () => !!(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY);
 export async function db() {
@@ -36,9 +37,28 @@ export async function admin(allowed: readonly Role[] = ['owner', 'operations', '
 }
 export async function sameOrigin(request: Request) {if(request.headers.get('content-type')?.includes('application/json')&&Number(request.headers.get('content-length'))>524288)throw new AppError('Request is too large',413); const h = await headers(); const origin = request.headers.get('origin'); const expected = new URL(request.url).origin; if (!origin || origin !== expected || h.get('sec-fetch-site') === 'cross-site')
     throw new AppError('Invalid request origin.', 403); }
-export async function rateLimit(request: Request, name: string, limit = 10) { const address = request.headers.get('x-vercel-forwarded-for') ?? request.headers.get('x-forwarded-for') ?? 'local'; const key = createHash('sha256').update(name + ':' + address).digest('hex'); const { data, error } = await privileged().rpc('check_rate_limit', { bucket: key, max_count: limit, window_seconds: 3600 }); if (error)
-    throw new AppError('Abuse protection is unavailable. Please try again later.', 503); if (!data)
-    throw new AppError('Too many requests. Please try again later.', 429); }
+function rateLimitClientAddress(request: Request) {
+    const proxy = process.env.MAHIMAPS_RATE_LIMIT_PROXY;
+    if (proxy === 'netlify') {
+        // Netlify's ingress provides a single client IP to the function.
+        const address = request.headers.get('x-nf-client-connection-ip')?.trim();
+        if (!address || !isIP(address))
+            throw new AppError('Abuse protection is unavailable. Please try again later.', 503);
+        return address;
+    }
+    if (proxy)
+        throw new AppError('Abuse protection is unavailable. Please try again later.', 503);
+    return request.headers.get('x-vercel-forwarded-for') ?? request.headers.get('x-forwarded-for') ?? 'local';
+}
+export async function rateLimit(request: Request, name: string, limit = 10) {
+    const address = rateLimitClientAddress(request);
+    const key = createHash('sha256').update(name + ':' + address).digest('hex');
+    const { data, error } = await privileged().rpc('check_rate_limit', { bucket: key, max_count: limit, window_seconds: 3600 });
+    if (error)
+        throw new AppError('Abuse protection is unavailable. Please try again later.', 503);
+    if (!data)
+        throw new AppError('Too many requests. Please try again later.', 429);
+}
 export async function captcha(token: string) { if (!process.env.TURNSTILE_SECRET_KEY)
     throw new AppError('Abuse protection is awaiting configuration.', 503); const response = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body: new URLSearchParams({ secret: process.env.TURNSTILE_SECRET_KEY, response: token }) }); const result = await response.json(); if (!result.success)
     throw new AppError('Please complete the security check.', 400); }

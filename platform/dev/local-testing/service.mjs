@@ -147,7 +147,7 @@ export function createLocalService({store,validation,secret,storageDir}){
    if(route==='/api/local-auth/user'&&req.method==='GET')return send(200,query({operation:'user'},req.headers.cookie));
    if(route==='/api/local-query'&&req.method==='POST')return send(200,query(input,req.headers.cookie));
    if(route==='/api/locations'&&req.method==='GET')return send(200,{suggestions:validation.towns.filter(t=>t.toLowerCase().includes((url.searchParams.get('q')||'').toLowerCase())).map(label=>({label}))});
-   if(route==='/api/enquiries'&&req.method==='POST'){const p=validation.enquirySchema.parse(input);const row=add('contact_enquiries',{...p,reference:'LOCAL-ENQ-'+randomUUID().slice(0,8),status:'new'});adminNotice('Local contact enquiry '+row.reference,'/contact-enquiries?record='+row.id);return send(201,{reference:row.reference});}
+   if(route==='/api/enquiries'&&req.method==='POST'){const p=validation.enquirySchema.parse(input);const prior=p.idempotency_key&&table('contact_enquiries').find(row=>row.idempotency_key===p.idempotency_key);if(prior){if(['name','email','phone','subject','category','message'].some(key=>prior[key]!==p[key]))fail('This enquiry could not be retried with different details.',409);return send(200,{reference:prior.reference});}const row=add('contact_enquiries',{...p,reference:'LOCAL-ENQ-'+randomUUID().slice(0,8),status:'new'});adminNotice('Local contact enquiry '+row.reference,'/contact-enquiries?record='+row.id);return send(201,{reference:row.reference});}
    const profile=session(req.headers.cookie).profile;
    if(route==='/api/requests'&&req.method==='POST'){
     if(!String(profile.full_name||'').trim()||!(profile.email||profile.phone))fail('Complete your verified customer profile first.',409);

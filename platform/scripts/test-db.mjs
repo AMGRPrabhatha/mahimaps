@@ -24,7 +24,7 @@ try{
  }
  assert.ok(grantRepairSql,'Expected additive CMS service permissions migration');
  const[owner,a,b,c,support,finance,content]=Array.from({length:7},()=>randomUUID());
- await client.query("insert into auth.users(id,email) select x::uuid,x||'@example.test' from unnest($1::text[]) x",[[owner,a,b,c,support,finance,content]]);await client.query("insert into public.admin_profiles(id,role) values($1,'owner'),($2,'support'),($3,'finance'),($4,'content')",[owner,support,finance,content]);
+ await client.query("insert into auth.users(id,email,email_confirmed_at) select x::uuid,x||'@example.test',now() from unnest($1::text[]) x",[[owner,a,b,c,support,finance,content]]);await client.query("insert into public.admin_profiles(id,role) values($1,'owner'),($2,'support'),($3,'finance'),($4,'content')",[owner,support,finance,content]);
  await client.query("update public.profiles set full_name='Isolated test customer'");
  const as=async(id,aal='aal1',role='authenticated')=>{await client.query('reset role');await client.query("select set_config('request.jwt.claims',$1,false)",[JSON.stringify({sub:id,aal,role})]);await client.query('set role '+role)};
  const rpc=async(name,args=[]) => (await client.query(`select to_jsonb(public.${name}(${args.map((_,i)=>'$'+(i+1)).join(',')})) result`,name==='save_trip'?args.map((a,i)=>i===2?JSON.stringify(a):a):args)).rows[0]?.result;
@@ -125,7 +125,7 @@ try{
  await test('content managers cannot publish unapproved legal policies',async()=>{await as(content,'aal2');await denied(()=>rpc('manage_record',['content_entries',{kind:'page',slug:'privacy-policy',title:'Test draft policy',summary:'Not a legal claim',body:[],status:'published'},null]))});
  await test('homepage composition validates unique sections and publishes settings without redeploy',async()=>{await as(content,'aal2');const sections=['intro','destinations','how_it_works','tours','routes','services','testimonials','gallery','faq','contact'].map(key=>({key,enabled:true,heading:'',description:''}));await rpc('save_setting',['homepage_sections',{sections},true]);await denied(()=>rpc('save_setting',['homepage_sections',{sections:[...sections.slice(1),sections[1]]},true]));await as(null,'aal1','anon');const row=await client.query("select value from public.site_settings where key='homepage_sections'");assert.equal(row.rows[0].value.sections.length,10)});
  await test('draft and superseded unsent quotations remain private',async()=>{await as(owner,'aal2');await rpc('withdraw_quotation',[newQuote,'Preparing an isolated draft']);const payload={request_id:conflictRequest.id,price_minor:125000,currency:'LKR',valid_until:'2027-12-14T23:00:00+05:30',included:'Test',terms:'Test',fees:'',notes:''};const first=await rpc('save_quotation_draft',[payload]);const second=await rpc('save_quotation_draft',[payload]);await as(a);assert.equal((await client.query('select id from public.quotations where id=any($1::uuid[])',[[first,second]])).rowCount,0);await as(owner,'aal2');await rpc('publish_quotation',[second]);await as(a);assert.equal((await client.query('select id from public.quotations where id=$1',[second])).rowCount,1)});
- await test('failed external delivery leaves the request persisted and supports audited owner retry',async()=>{await client.query('reset role');await client.query("update public.notification_outbox set state='pending',attempts=0,available_at=now(),lease_until=null,lease_token=null where dedupe_key=$1",['request:'+ids[0]]);await as(null,'aal1','service_role');const jobs=(await client.query("select to_jsonb(public.claim_notification_channels(array['email'],20)) as job")).rows;const job=jobs.find(row=>row.job.dedupe_key==='request:'+ids[0])?.job;assert.ok(job);await rpc('finalize_delivery',[job.id,job.lease_token,false,'permanent_email_422']);await as(owner,'aal2');assert.equal((await client.query('select state from public.notification_outbox where id=$1',[job.id])).rows[0].state,'failed');assert.equal((await client.query('select id from public.ride_requests where id=$1',[ids[0]])).rowCount,1);await rpc('retry_notification',[job.id]);assert.equal((await client.query('select state from public.notification_outbox where id=$1',[job.id])).rows[0].state,'pending')});
+ await test('failed external delivery leaves the request persisted and supports audited owner retry',async()=>{await client.query('reset role');await client.query("update public.notification_outbox set state='pending',attempts=0,available_at=now(),lease_until=null,lease_token=null,created_at=now()-interval '1 minute' where dedupe_key=$1",['request:'+ids[0]]);await as(null,'aal1','service_role');const jobs=(await client.query("select to_jsonb(c) as job from public.claim_intake_email_notifications(now()-interval '1 hour',4) c")).rows;const job=jobs.find(row=>row.job.dedupe_key==='request:'+ids[0])?.job;assert.ok(job);await rpc('finalize_delivery',[job.id,job.lease_token,false,'permanent_email_422']);await as(owner,'aal2');assert.equal((await client.query('select state from public.notification_outbox where id=$1',[job.id])).rows[0].state,'failed');assert.equal((await client.query('select id from public.ride_requests where id=$1',[ids[0]])).rowCount,1);await rpc('retry_notification',[job.id]);assert.equal((await client.query('select state from public.notification_outbox where id=$1',[job.id])).rows[0].state,'pending')});
  await test('concurrent assignments serialize on one independent request',async()=>{await as(b);const request=await rpc('create_ride_request',[{kind:'shared',pickup_town:'Mirissa',pickup_address:'Test',destination_town:'Udawalawe',dropoff_address:'Test',travel_date:date,pickup_time:'08:00',flexible:false,adults:1,children:0,small_luggage:0,large_luggage:0,child_seats:0,accessibility:'',notes:'',shared_consent:true,terms:true,terms_version:'2026-12-v1'},randomUUID()]);await as(owner,'aal2');const second=pg.getPgClient();await second.connect();try{await second.query("select set_config('request.jwt.claims',$1,false)",[JSON.stringify({sub:owner,aal:'aal2',role:'authenticated'})]);await second.query('set role authenticated');const stops=[{request_id:request.id,position:0,kind:'pickup',arrival_at:date+'T08:00:00+05:30'},{request_id:request.id,position:1,kind:'dropoff',arrival_at:date+'T12:00:00+05:30'}];const args=[input,[request.id],JSON.stringify(stops),null];const results=await Promise.allSettled([client.query('select public.save_trip($1,$2,$3,$4)',args),second.query('select public.save_trip($1,$2,$3,$4)',args)]);assert.equal(results.filter(r=>r.status==='fulfilled').length,1);assert.equal(results.filter(r=>r.status==='rejected').length,1)}finally{await second.end()}});
 
  await test('phone profiles normalize provider digits without creating another profile',async()=>{await client.query('reset role');await client.query("update auth.users set phone='447700900123' where id=$1",[a]);assert.equal((await client.query('select phone from public.profiles where id=$1',[a])).rows[0].phone,'+447700900123');assert.equal((await client.query('select count(*) from public.profiles where id=$1',[a])).rows[0].count,'1')});
@@ -368,5 +368,74 @@ try{
      }
    }finally{await client.query('drop table public.grant_027_default_probe');}
  });
+
+ await test('stored Shared Taxi and Private Transfer each keep separate immutable intake emails',async()=>{
+   await client.query('reset role');
+   const sharedId=ids[0];
+   const pair=async id=>(await client.query('select template,recipient,payload from public.notification_outbox where dedupe_key in ($1,$2) order by template',['operations:'+id,'request:'+id])).rows;
+   const shared=await pair(sharedId);
+   assert.equal(shared.length,2);
+   assert.equal(shared[0].template,'intake_operations_email');
+   assert.equal(shared[0].recipient,'@operations');
+   assert.equal(shared[0].payload.kind,'shared_taxi');
+   assert.match(shared[0].payload.details.pickup_address,/PRIVATE HOTEL/);
+   assert.equal(shared[1].template,'intake_traveller_email');
+   assert.deepEqual(Object.keys(shared[1].payload).sort(),['kind','reference']);
+   const payload={kind:'private',pickup_town:'Colombo',pickup_address:'Fictional station',destination_town:'Galle',dropoff_address:'Fictional lodge',travel_date:date,pickup_time:'13:15',flexible:false,adults:3,children:1,small_luggage:4,large_luggage:1,child_seats:1,accessibility:'Fictional accessibility request',notes:'Fictional luggage note',shared_consent:false,terms:true,terms_version:'2026-12-v1'};
+   await as(b);const idem=randomUUID();
+   const stored=await rpc('create_ride_request',[payload,idem]);
+   assert.equal((await rpc('create_ride_request',[payload,idem])).id,stored.id);
+   await as(owner,'aal2');
+   assert.equal((await client.query('select id from public.ride_requests where id=$1',[stored.id])).rowCount,1);
+   const rows=await pair(stored.id);
+   assert.equal(rows.length,2);
+   assert.equal(rows[0].payload.details.pickup_address,payload.pickup_address);
+   assert.equal(rows[0].payload.details.notes,payload.notes);
+   assert.deepEqual(rows[1].payload,{kind:'private_transfer',reference:stored.reference});
+   await as(b);await denied(()=>rpc('create_ride_request',[{...payload,terms:false},randomUUID()]));
+   await client.query('reset role');
+   assert.equal((await client.query("select count(*) from public.ride_requests where pickup_address='Fictional station'")).rows[0].count,'1');
+ });
+ await test('stored Contact keeps both notices once and failed intake stores queue no email',async()=>{
+   const input={idempotency_key:randomUUID(),name:'Fictional Contact',email:'contact@example.test',phone:'+94770000019',subject:'Fictional question',category:'general',message:'Private test enquiry message'};
+   await as(null,'aal1','service_role');
+   const ref=await rpc('submit_enquiry',[input]);
+   assert.equal(await rpc('submit_enquiry',[input]),ref);
+   await denied(()=>rpc('submit_enquiry',[{...input,message:'different retry'}]));
+   await denied(()=>rpc('submit_enquiry',[{...input,idempotency_key:randomUUID(),email:null}]));
+   await as(owner,'aal2');
+   const {rows:[record]}=await client.query('select id from public.contact_enquiries where reference=$1',[ref]);
+   const {rows}=await client.query('select template,recipient,payload from public.notification_outbox where dedupe_key in ($1,$2) order by template',['enquiry-ops:'+record.id,'enquiry:'+record.id]);
+   assert.equal(rows.length,2);
+   assert.equal(rows[0].recipient,'@operations');
+   assert.equal(rows[0].payload.details.message,input.message);
+   assert.deepEqual(rows[1],{template:'intake_traveller_email',recipient:input.email,payload:{kind:'contact',reference:ref}});
+   const count=await client.query('select count(*) from public.contact_enquiries where subject=$1',[input.subject]);
+   assert.equal(count.rows[0].count,'1');
+ });
+ await test('intake claims only fresh tagged email, keeps sibling acceptance, and never replays aged ambiguity',async()=>{
+   await client.query('reset role');
+   await client.query("update public.notification_outbox set created_at=now()-interval '2 hours' where template in ('intake_operations_email','intake_traveller_email')");
+   const freshRef=randomUUID(), retryRef=randomUUID(), oldRef=randomUUID(), legacyRef=randomUUID(), agedRef=randomUUID();
+   await client.query("insert into public.notification_outbox(id,dedupe_key,recipient,template,payload,created_at,first_intake_email_attempt_at) values ($1::uuid,$1::uuid::text,'@operations','intake_operations_email','{}',now(),null),($2::uuid,$2::uuid::text,'guest@example.test','intake_traveller_email','{}',now(),null),($3::uuid,$3::uuid::text,'@operations','intake_operations_email','{}',now()-interval '1 hour',null),($4::uuid,$4::uuid::text,'@operations','operations','{}',now(),null),($5::uuid,$5::uuid::text,'@operations','intake_operations_email','{}',now(),now()-interval '24 hours')",[freshRef,retryRef,oldRef,legacyRef,agedRef]);
+   const cutoff=(await client.query("select now()-interval '10 seconds' as cutoff")).rows[0].cutoff.toISOString();
+   await as(null,'aal1','service_role');
+   const oldWorker=(await client.query("select id from public.claim_notification_channels(array['email'],20)")).rows.map(x=>x.id);
+   assert.ok(![freshRef,retryRef,oldRef,agedRef].some(id=>oldWorker.includes(id)));
+   const batch=(await client.query('select id,lease_token,first_intake_email_attempt_at from public.claim_intake_email_notifications($1,4)',[cutoff])).rows;
+   assert.deepEqual(batch.map(j=>j.id).sort(),[freshRef,retryRef].sort());
+   const sent=batch.find(j=>j.id===freshRef), retry=batch.find(j=>j.id===retryRef);
+   await rpc('record_delivery',[sent.id,sent.lease_token,'fake-provider-accepted','accepted']);
+   await rpc('finalize_delivery',[sent.id,sent.lease_token,true,'accepted']);
+   await rpc('finalize_delivery',[retry.id,retry.lease_token,false,'retry_email_429']);
+   await client.query('reset role');
+   await client.query('update public.notification_outbox set available_at=now() where id=$1',[retryRef]);
+   const status=(await client.query('select state,delivery_status from public.notification_outbox where id=$1',[agedRef])).rows[0];
+   assert.deepEqual(status,{state:'failed',delivery_status:'needs_review'});
+   await as(null,'aal1','service_role');
+   const next=(await client.query('select id,first_intake_email_attempt_at from public.claim_intake_email_notifications($1,4)',[cutoff])).rows;
+   assert.deepEqual(next,[{id:retryRef,first_intake_email_attempt_at:retry.first_intake_email_attempt_at}]);
+ });
+
  console.log(`\n${passed} PostgreSQL assertions passed. Supabase Auth/Storage/Realtime delivery still require staging integration tests.`);
 }catch(e){console.error(e);process.exitCode=1}finally{if(client)await client.end().catch(()=>{});await pg.stop().catch(()=>{});console.log('Test cluster stopped. Scratch directory: '+directory)}

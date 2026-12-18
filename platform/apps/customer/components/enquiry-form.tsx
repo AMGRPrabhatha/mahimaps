@@ -1,18 +1,25 @@
 'use client';
 import { analyticsEvent } from '@mahimaps/core/analytics.tsx';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Captcha } from '@mahimaps/core/auth-form.tsx';
 export function EnquiryForm({ category = 'general', subject = '' }: {
     category?: string;
     subject?: string;
-}) { const [token, setToken] = useState(''), [message, setMessage] = useState(''), [busy, setBusy] = useState(false); async function submit(e: React.FormEvent<HTMLFormElement>) { e.preventDefault(); const form = e.currentTarget; setBusy(true); try {
+}) { const [token, setToken] = useState(''), [message, setMessage] = useState(''), [busy, setBusy] = useState(false);
+const previous = useRef<{ fingerprint: string; key: string } | null>(null);
+async function submit(e: React.FormEvent<HTMLFormElement>) { e.preventDefault(); const form = e.currentTarget; setBusy(true); try {
     const values = Object.fromEntries(new FormData(form));
-    const r = await fetch('/api/enquiries', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...values, captcha: token }) });
+    const fingerprint = JSON.stringify(values);
+    if (!previous.current || previous.current.fingerprint !== fingerprint) {
+        previous.current = { fingerprint, key: crypto.randomUUID() };
+    }
+    const r = await fetch('/api/enquiries', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...values, captcha: token, idempotency_key: previous.current.key }) });
     const p = await r.json();
     if (!r.ok)
         throw new Error(p.error);
     setMessage(`Thank you. Your enquiry ${p.reference} has been saved. Our team will be in touch.`);
     analyticsEvent(category === 'tour' ? 'tour_enquiry_saved' : 'contact_enquiry_saved');
+    previous.current = null;
     form.reset();
 }
 catch (e) {

@@ -1,0 +1,4 @@
+# Admin site only. Netlify settings: Base = platform, Package = platform/apps/admin.
+# Preserve the existing Next.js build/publish settings and automatic OpenNext adapter.
+[functions]
+  directory = "apps/admin/netlify/functions"

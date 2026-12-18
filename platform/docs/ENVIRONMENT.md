@@ -9,9 +9,11 @@ Copy `.env.example` into each app's `.env.local`; use secret storage in Vercel. 
 | SUPABASE_SECRET_KEY | both server only | server secret (or legacy service_role); authorized enquiries, throttling, uploads, invites, preview and worker |
 | NEXT_PUBLIC_SITE_URL / NEXT_PUBLIC_ADMIN_URL | both | exact respective origins, no trailing path |
 | NEXT_PUBLIC_TURNSTILE_SITE_KEY / TURNSTILE_SECRET_KEY | both | Cloudflare Turnstile widget keys for that environment; enable same provider in Supabase |
+| MAHIMAPS_RATE_LIMIT_PROXY | customer server only | Set to netlify on deployments behind Netlify ingress before enabling public writes; omit elsewhere |
 | RESEND_API_KEY / EMAIL_FROM | admin server | verified Resend sender API key and mailbox |
 | EMAIL_REPLY_TO / OPERATIONS_EMAIL | admin server | approved support and operations inboxes |
-| CRON_SECRET | admin server + scheduler | generated independent secret, Bearer auth |
+| CRON_SECRET | admin server + legacy scheduler | generated independent secret, Bearer auth; not needed for intake-only dispatch |
+| INTAKE_EMAIL_ENABLED / INTAKE_EMAIL_WORKER_SECRET / INTAKE_EMAIL_SUPABASE_PROJECT_REF / INTAKE_EMAIL_NOT_BEFORE | Admin Netlify runtime only | scoped opt-in and safety gate; see [intake email setup](INTAKE_EMAIL.md) |
 | CONTENT_PREVIEW_SECRET | both server | matching generated secret, 15-minute draft preview signatures |
 | REVALIDATION_SECRET | both server | matching generated secret for admin → customer invalidation |
 | INDEXING_ENABLED | customer | false in local/staging; true only on approved canonical production |
@@ -29,6 +31,8 @@ Supabase Dashboard secrets, not app variables: Twilio Verify Account SID/AuthTok
 Turnstile: create an environment-specific widget, allow the exact localhost/staging/production hostnames, configure the public key and private secret in both apps and enable Turnstile in Supabase Auth. Public contact submissions and contact linking require a successful server check. Do not deploy test bypass keys to production.
 
 Email: verify a domain in Resend, publish its prescribed SPF/DKIM records through the authorized DNS administrator, choose an approved From/Reply-To, set the operations inbox, then configure Supabase custom Auth SMTP separately (Resend SMTP may be used if supported by the account). Test received Auth links and transactional notices separately. An accepted API response is recorded as accepted, not proof of recipient inbox delivery.
+
+On a direct Netlify deployment, set MAHIMAPS_RATE_LIMIT_PROXY=netlify in the Customer project environment (available to Functions at runtime; do not put it in netlify.toml). The enquiry and contact-link rate limiter then uses the platform-provided client IP. Before enabling production, verify ordinary same-origin browser requests from the intended host against staging and do not relax the origin check. Leave the option unset on Vercel and local installs.
 
 Do not send secrets in chat, logs, screenshots or Git. Enter them directly into the intended provider/deployment environment. Restrict preview environments to staging data and approved users.
 

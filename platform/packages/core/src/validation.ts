@@ -21,7 +21,7 @@ export const rideSchema = z.object({
         ctx.addIssue({ code: 'custom', message: 'Time window must contain your preferred pickup time', path: ['earliest_time'] });
 });
 export type RideInput = z.input<typeof rideSchema>;
-export const enquirySchema = z.object({ name: text(150), email: z.email().max(254), phone: z.string().max(25).default(''), subject: text(200), category: z.enum(['general', 'tour', 'destination', 'support']), message: text(4000), website: z.string().max(0).optional(), captcha: z.string().min(1) });
+export const enquirySchema = z.object({ name: text(150), email: z.email().max(254), phone: z.string().max(25).default(''), subject: text(200), category: z.enum(['general', 'tour', 'destination', 'support']), message: text(4000), website: z.string().max(0).optional(), captcha: z.string().min(1), idempotency_key: z.uuid().optional() });
 export const customerFullNameSchema = z.string().trim()
     .min(1, 'Enter your full name.')
     .refine(value => Array.from(value).length <= 150, 'Use 150 characters or fewer.')
