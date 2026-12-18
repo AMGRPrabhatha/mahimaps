@@ -137,7 +137,7 @@ export function createLocalService({store,validation,secret,storageDir}){
    if(route==='/__local/query'){if(req.method!=='POST'||req.headers['x-mahimaps-local-secret']!==secret)fail('Internal local bridge only.',403);return send(200,query(input,req.headers.cookie));}
    if(route==='/api/local-auth/challenge'&&req.method==='POST'){
     const email=String(input.contact||'').trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))fail('Enter a valid test email.');if(challenges.size>=100)fail('Too many local challenges. Reset local test data.');let profile=table('profiles').find(p=>p.email===email);
-    if(input.mode==='register'){if(profile)fail('That local account exists. Choose Sign in.');if(!String(input.full_name||'').trim())fail('Enter your name.');profile=add('profiles',{full_name:String(input.full_name).slice(0,150),email,phone:null,whatsapp:'',country:'',notification_method:'email'});}else if(!profile)fail('No local account found. Choose Register.');
+    if(input.mode==='register'){if(profile)fail('That local account exists. Choose Sign in.');profile=add('profiles',{full_name:'',email,phone:null,whatsapp:'',country:'',notification_method:'email'});}else if(!profile)fail('No local account found. Choose Register.');
     const id=randomBytes(24).toString('hex'),code=String(randomInt(100000,1000000));challenges.set(id,{id:profile.id,code,expires:Date.now()+300000,attempts:0});delivery(profile,'Simulated sign-in OTP',{code,expires_at:new Date(Date.now()+300000).toISOString()});return send(200,{challenge_id:id,development_code:code,message:'Local simulated OTP only. No email or SMS was sent.'});
    }
    if(route==='/api/local-auth/verify'&&req.method==='POST'){
@@ -150,6 +150,7 @@ export function createLocalService({store,validation,secret,storageDir}){
    if(route==='/api/enquiries'&&req.method==='POST'){const p=validation.enquirySchema.parse(input);const row=add('contact_enquiries',{...p,reference:'LOCAL-ENQ-'+randomUUID().slice(0,8),status:'new'});adminNotice('Local contact enquiry '+row.reference,'/contact-enquiries?record='+row.id);return send(201,{reference:row.reference});}
    const profile=session(req.headers.cookie).profile;
    if(route==='/api/requests'&&req.method==='POST'){
+    if(!String(profile.full_name||'').trim()||!(profile.email||profile.phone))fail('Complete your verified customer profile first.',409);
     const p=validation.rideSchema.parse(input);if(!/^[0-9a-f-]{36}$/i.test(input.idempotency_key||''))fail('A request idempotency key is required.');const old=table('ride_requests').find(r=>r.customer_id===profile.id&&r.idempotency_key===input.idempotency_key);if(old){if(JSON.stringify(old.input)!==JSON.stringify(p))fail('This request key already belongs to different journey details.',409);return send(200,{request:{id:old.id,reference:old.reference}});}
     const row=add('ride_requests',{...p,input:p,idempotency_key:input.idempotency_key,customer_id:profile.id,reference:'LOCAL-REQ-'+randomUUID().slice(0,8).toUpperCase(),passenger_count:p.adults+p.children,status:'submitted'});history(row,'ride_requests',null);adminNotice('New ride request '+row.reference,'/ride-requests?record='+row.id);notice(profile,'Request received '+row.reference,'/account/requests');return send(201,{request:{id:row.id,reference:row.reference}});
    }
@@ -159,6 +160,12 @@ export function createLocalService({store,validation,secret,storageDir}){
     adminNotice(profile.full_name+' '+(input.accept?'accepted':'rejected')+' '+quote.reference,'/quotations?record='+quote.id);notice(profile,'Quotation '+(input.accept?'accepted':'rejected')+' '+quote.reference,'/account/quotations');return send(200,{ok:true});
    }
    if(route==='/api/bookings'&&req.method==='POST'){const b=own(profile,'trip_bookings',input.id);if(['completed','cancelled','dropped_off'].includes(b.status)||String(input.reason||'').trim().length<3)fail('This booking cannot be cancelled or the reason is missing.');b.cancellation_requested_at=now();b.cancellation_reason=String(input.reason).slice(0,2000);adminNotice('Cancellation review requested '+b.reference,'/bookings?record='+b.id);return send(200,{ok:true});}
+   if(route==='/api/account/complete-profile'&&req.method==='POST'){
+    const {full_name}=validation.customerProfileCompletionSchema.parse(input);
+    if(!(profile.email||profile.phone))fail('Verify your email or phone before completing your profile.',403);
+    if(!String(profile.full_name||'').trim())Object.assign(profile,{full_name,updated_at:now()});
+    return send(200,{ok:true});
+   }
    if(route==='/api/account'&&req.method==='PATCH'){Object.assign(profile,validation.profileSchema.parse(input),{updated_at:now()});return send(200,{ok:true});}
    if(route==='/api/account/feedback'&&req.method==='POST'){submitFeedback(profile,input);return send(201,{ok:true});}
    if(route==='/api/account/feedback'&&req.method==='DELETE'){const {revision}=validation.feedbackWithdrawalSchema.parse(input);if(!withdrawFeedback(profile,revision))fail('This feedback has changed. Refresh your account and try again.',409);return send(200,{ok:true});}

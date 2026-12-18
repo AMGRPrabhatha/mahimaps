@@ -22,6 +22,14 @@ export const rideSchema = z.object({
 });
 export type RideInput = z.input<typeof rideSchema>;
 export const enquirySchema = z.object({ name: text(150), email: z.email().max(254), phone: z.string().max(25).default(''), subject: text(200), category: z.enum(['general', 'tour', 'destination', 'support']), message: text(4000), website: z.string().max(0).optional(), captcha: z.string().min(1) });
+export const customerFullNameSchema = z.string().trim()
+    .min(1, 'Enter your full name.')
+    .refine(value => Array.from(value).length <= 150, 'Use 150 characters or fewer.')
+    .refine(value => Array.from(value).every(character => {
+        const code = character.codePointAt(0)!;
+        return code >= 32 && (code < 127 || code > 159) && code !== 0x2028 && code !== 0x2029;
+    }), 'Enter your name on one line.');
+export const customerProfileCompletionSchema = z.strictObject({ full_name: customerFullNameSchema });
 export const profileSchema = z.object({ full_name: text(150), whatsapp: z.union([z.literal(''), z.string().regex(/^\+[1-9]\d{6,14}$/)]), country: z.string().max(100), notification_method: z.enum(['email', 'sms']) });
 export const moneySchema = z.number().int().positive().max(Number.MAX_SAFE_INTEGER);
 export const roles = ['owner', 'operations', 'support', 'content', 'finance'] as const;

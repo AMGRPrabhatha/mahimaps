@@ -1,2 +1,18 @@
-import {db} from '@mahimaps/core/server.ts';import {safeReturn} from '@mahimaps/core/domain.ts';import {NextResponse} from 'next/server';
-export async function GET(r:Request){const url=new URL(r.url),token_hash=url.searchParams.get('token_hash'),type=url.searchParams.get('type');if(token_hash&&['email','invite','email_change'].includes(type||'')){const{error}=await(await db()).auth.verifyOtp({token_hash,type:type as 'email'|'invite'|'email_change'});if(!error)return NextResponse.redirect(new URL(safeReturn(url.searchParams.get('next'),'/account'),url.origin))}return NextResponse.redirect(new URL('/login?error=authentication',url.origin))}
+import { db } from '@mahimaps/core/server.ts';
+import { customerProfileSetupPath, customerReturnPath } from '@mahimaps/core/customer-onboarding.ts';
+import { NextResponse } from 'next/server';
+
+export async function GET(request: Request) {
+    const url = new URL(request.url);
+    const hash = url.searchParams.get('token_hash');
+    const type = url.searchParams.get('type');
+    if (hash && (type === 'email' || type === 'invite' || type === 'email_change')) {
+        const { error } = await (await db()).auth.verifyOtp({ token_hash: hash, type });
+        if (!error) {
+            const next = url.searchParams.get('next');
+            const destination = type === 'email_change' ? customerReturnPath(next) : customerProfileSetupPath(next);
+            return NextResponse.redirect(new URL(destination, url.origin));
+        }
+    }
+    return NextResponse.redirect(new URL('/login?error=authentication', url.origin));
+}

@@ -4,7 +4,7 @@ const directory=await fs.mkdtemp(path.join(os.tmpdir(),'mahimaps-db-test-'));con
 async function test(name,fn){await fn();passed++;console.log('PASS '+name)}
 try{
  await pg.initialise();await pg.start();client=pg.getPgClient();await client.connect();
- await client.query(`create role anon nologin;create role authenticated nologin;create role service_role nologin bypassrls;create schema auth;create table auth.users(id uuid primary key,email text,phone text,phone_change text);create function auth.uid() returns uuid language sql stable as $$select (nullif(current_setting('request.jwt.claims',true),'')::jsonb->>'sub')::uuid$$;create function auth.jwt() returns jsonb language sql stable as $$select coalesce(nullif(current_setting('request.jwt.claims',true),'')::jsonb,'{}'::jsonb)$$;grant usage on schema auth to anon,authenticated,service_role;grant execute on all functions in schema auth to anon,authenticated,service_role;create schema storage;create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);create table storage.objects(id uuid primary key default gen_random_uuid(),bucket_id text,name text);alter table storage.objects enable row level security;create publication supabase_realtime;`);
+ await client.query(`create role anon nologin;create role authenticated nologin;create role service_role nologin bypassrls;create schema auth;create table auth.users(id uuid primary key,email text,phone text,phone_change text,email_confirmed_at timestamptz,phone_confirmed_at timestamptz);create function auth.uid() returns uuid language sql stable as $$select (nullif(current_setting('request.jwt.claims',true),'')::jsonb->>'sub')::uuid$$;create function auth.jwt() returns jsonb language sql stable as $$select coalesce(nullif(current_setting('request.jwt.claims',true),'')::jsonb,'{}'::jsonb)$$;grant usage on schema auth to anon,authenticated,service_role;grant execute on all functions in schema auth to anon,authenticated,service_role;create schema storage;create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);create table storage.objects(id uuid primary key default gen_random_uuid(),bucket_id text,name text);alter table storage.objects enable row level security;create publication supabase_realtime;`);
  const grantRepair='202612100027_explicit_cms_service_grants.sql';
  let grantRepairSql;
  // The scratch roles start with no Supabase platform default table grants.
@@ -29,6 +29,40 @@ try{
  const as=async(id,aal='aal1',role='authenticated')=>{await client.query('reset role');await client.query("select set_config('request.jwt.claims',$1,false)",[JSON.stringify({sub:id,aal,role})]);await client.query('set role '+role)};
  const rpc=async(name,args=[]) => (await client.query(`select to_jsonb(public.${name}(${args.map((_,i)=>'$'+(i+1)).join(',')})) result`,name==='save_trip'?args.map((a,i)=>i===2?JSON.stringify(a):a):args)).rows[0]?.result;
  const denied=fn=>assert.rejects(fn);
+ await test('verified email customer completes only their blank name and repeat is a no-op',async()=>{
+   await client.query('reset role');
+   const [subject,other]=[randomUUID(),randomUUID()];
+   await client.query("insert into auth.users(id,email,email_confirmed_at) values($1,'onboarding@example.test',now()),($2,'onboarding-other@example.test',now())",[subject,other]);
+   await client.query("update public.profiles set country='Sri Lanka', whatsapp='+94770000000',notification_method='sms' where id=$1",[subject]);
+   await as(subject);
+   await denied(()=>rpc('complete_customer_profile',['   ']));
+   await denied(()=>rpc('complete_customer_profile',['A'.repeat(151)]));
+   assert.equal((await client.query('select full_name from public.profiles where id=$1',[subject])).rows[0].full_name,'');
+   await rpc('complete_customer_profile',['   පරීක්ෂණ මගියා   ']);
+   await rpc('complete_customer_profile',['Do not overwrite']);
+   const {rows:[saved]}=await client.query('select full_name,email,phone,country,whatsapp,notification_method from public.profiles where id=$1',[subject]);
+   assert.deepEqual(saved,{full_name:'පරීක්ෂණ මගියා',email:'onboarding@example.test',phone:null,country:'Sri Lanka',whatsapp:'+94770000000',notification_method:'sms'});
+   await as(other);
+   assert.equal((await client.query('select full_name from public.profiles where id=$1',[other])).rows[0].full_name,'');
+   await rpc('complete_customer_profile',['Second Customer']);
+   await as(subject);
+   assert.equal((await client.query('select full_name from public.profiles where id=$1',[subject])).rows[0].full_name,'පරීක්ෂණ මගියා');
+ });
+ await test('confirmed contact and an owned profile remain required for name completion',async()=>{
+   await client.query('reset role');
+   const [verifiedPhone,unverified,missing]=[randomUUID(),randomUUID(),randomUUID()];
+   await client.query("insert into auth.users(id,phone,phone_confirmed_at) values($1,'+94770000010',now())",[verifiedPhone]);
+   await client.query("insert into auth.users(id,email,email_confirmed_at) values($1,'unverified-name@example.test',null),($2,'missing-name-profile@example.test',now())",[unverified,missing]);
+   await client.query('delete from public.profiles where id=$1',[missing]);
+   await as(unverified);
+   await denied(()=>rpc('complete_customer_profile',['Unverified Customer']));
+   assert.equal((await client.query('select full_name from public.profiles where id=$1',[unverified])).rows[0].full_name,'');
+   await as(missing);
+   await denied(()=>rpc('complete_customer_profile',['Missing Profile']));
+   await as(verifiedPhone);
+   await rpc('complete_customer_profile',['Verified Phone Customer']);
+   assert.equal((await client.query('select full_name from public.profiles where id=$1',[verifiedPhone])).rows[0].full_name,'Verified Phone Customer');
+ });
  await test('anonymous customer records denied',async()=>{await as(null,'aal1','anon');await denied(()=>client.query('select * from public.profiles'))});
  await test('admin requires AAL2',async()=>{await as(owner);await denied(()=>rpc('manage_record',['drivers',{full_name:'Driver',phone:'+94770000000'},null]))});
  await as(owner,'aal2');const driver=await rpc('manage_record',['drivers',{full_name:'Test Driver',phone:'+94770000000',verified:true,active:true,licence_expiry:'2030-12-31'},null]);const vehicle=await rpc('manage_record',['vehicles',{driver_id:driver,category:'car',make_model:'Test car',registration:'TEST-001',passenger_capacity:3,small_luggage_capacity:3,large_luggage_capacity:0,child_seats:0,insurance_expiry:'2030-12-31',verified:true,active:true},null]);

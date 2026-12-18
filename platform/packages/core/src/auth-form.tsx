@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Script from 'next/script';
 import { browserDB } from './browser';
 import { safeReturn } from './domain';
+import { customerProfileSetupPath, customerReturnPath } from './customer-onboarding';
 declare global {
     interface Window {
         turnstile?: {
@@ -32,7 +33,8 @@ export function AuthForm({ adminMode = false, showCustomerPhoneOtp = false }: {
         setMessage('');
         try {
             const db = browserDB();
-            const next = safeReturn(new URLSearchParams(location.search).get('next'), adminMode ? '/' : '/account');
+            const requestedPath = new URLSearchParams(location.search).get('next');
+            const next = adminMode ? safeReturn(requestedPath, '/') : customerReturnPath(requestedPath);
             await sendAuthentication(db.auth,{method,contact,prefix,captcha:token,origin:location.origin,next,admin:adminMode});
             setSent(true);
             setCooldown(60);
@@ -50,7 +52,8 @@ export function AuthForm({ adminMode = false, showCustomerPhoneOtp = false }: {
     async function verify(e: React.FormEvent) { e.preventDefault(); setBusy(true); try {
         const db = browserDB();
         await verifyAuthentication(db.auth,{method,contact,prefix,code});
-        location.assign(safeReturn(new URLSearchParams(location.search).get('next'), adminMode ? '/' : '/account'));
+        const requestedPath = new URLSearchParams(location.search).get('next');
+        location.assign(adminMode ? safeReturn(requestedPath, '/') : customerProfileSetupPath(requestedPath));
     }
     catch (e) {
         setMessage(authenticationMessage(e,true));
