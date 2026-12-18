@@ -1,0 +1,100 @@
+import { expect, test, type Locator, type Page } from '@playwright/test';
+
+test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => sessionStorage.setItem('mahimaps:shared-taxi-welcome', 'dismissed'));
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+});
+
+const editable = 'input:not([type=hidden],[type=checkbox],[type=radio],[type=button],[type=submit]), select, textarea';
+async function expectControls(scope: Locator) {
+    const controls = scope.locator(editable).filter({ visible: true });
+    expect(await controls.count()).toBeGreaterThan(0);
+    const undersized = await controls.evaluateAll(items => items.filter(el => parseFloat(getComputedStyle(el).fontSize) < 16).map(el => el.outerHTML));
+    expect(undersized).toEqual([]);
+}
+
+async function expectNoPageOverflow(page: Page) {
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
+}
+
+test('editable Customer controls stay at or above 16px on narrow screens without disabling zoom', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    const routes = [
+        ['/', '.quick-request'], ['/shared-taxi#request', '#request'], ['/private-transfers#request', '#request'],
+        ['/contact', 'main'], ['/login', 'main'], ['/tours', 'main'], ['/destinations', 'main'], ['/gallery', 'main'],
+    ];
+    for (const [url, form] of routes) {
+        await page.goto(url);
+        const scope = page.locator(form);
+        await expect(scope).toBeVisible();
+        await expectControls(scope);
+        await expectNoPageOverflow(page);
+        const viewport = await page.locator('meta[name="viewport"]').getAttribute('content');
+        expect(viewport).not.toMatch(/maximum-scale|user-scalable\s*=\s*no/);
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    const pickup = page.getByPlaceholder('Pickup town');
+    await pickup.click();
+    await expect(pickup).toBeFocused();
+    const home = page.locator('.home-arrival');
+    await expect(home.getByText('SRI LANKA, AT YOUR OWN PACE', { exact: true })).toHaveCount(0);
+    await expect(home.getByText('Local knowledge. Shared journeys.', { exact: true })).toHaveCount(0);
+    await expect(home.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(home.getByRole('button', { name: 'Request a ride', exact: true })).toBeVisible();
+    await expect(page.getByRole('contentinfo')).toContainText('Local knowledge. Shared journeys.');
+    expect(await pickup.evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(16);
+    await expectNoPageOverflow(page);
+});
+
+test('phone menu fits a short screen, supports keyboard and backdrop, and keeps the original routes and CTA', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.goto('/destinations/galle');
+    const header = page.getByRole('banner');
+    const opener = header.getByRole('button', { name: 'Open navigation', exact: true });
+    const brand = header.getByRole('link', { name: 'MahiMaps home' });
+    const menu = header.getByRole('navigation', { name: 'Mobile navigation' });
+    const left = (await brand.boundingBox())!, right = (await opener.boundingBox())!;
+    expect(left.x + left.width).toBeLessThan(160);
+    expect(right.x).toBeGreaterThan(160);
+    expect(await header.getByRole('link', { name: 'Shared Taxi', exact: true }).count()).toBe(0);
+
+    await opener.focus();
+    await page.keyboard.press('Enter');
+    await expect(menu).toBeVisible();
+    await expect(menu.getByRole('link', { name: 'Destinations' })).toHaveAttribute('aria-current', 'location');
+    await expect(menu.getByRole('link')).toHaveCount(11);
+    expect(await menu.evaluate(el => el.getBoundingClientRect().right <= innerWidth && el.scrollWidth <= el.clientWidth)).toBe(true);
+    await expectNoPageOverflow(page);
+    await page.keyboard.press('Tab');
+    await expect(menu.getByRole('link', { name: 'Home', exact: true })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(menu).toBeHidden();
+    await expect(opener).toBeFocused();
+
+    await opener.click();
+    await expect(menu).toBeVisible();
+    await page.locator('.mobile-nav-backdrop').click({ position: { x: 3, y: 130 } });
+    await expect(menu).toBeHidden();
+    await opener.click();
+    await menu.getByRole('link', { name: 'Request a Shared Taxi', exact: true }).click();
+    await expect(page).toHaveURL(/\/shared-taxi#request$/);
+    await expect(menu).toBeHidden();
+    await expect(page.getByLabel('Pickup town or city', { exact: true })).toBeVisible();
+});
+
+test('desktop header and original smaller desktop form type do not change', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'The desktop regression requires a fine-pointer viewport.');
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    const header = page.getByRole('banner');
+    await expect(header.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Home', exact: true })).toHaveAttribute('aria-current', 'page');
+    const taxi = header.getByRole('link', { name: 'Request a taxi', exact: true });
+    await expect(taxi).toHaveAttribute('href', '/shared-taxi#request');
+    const heroButton = page.locator('.quick-request').getByRole('button', { name: 'Request a ride' });
+    const skin = (el: Element) => { const style = getComputedStyle(el); return [style.backgroundImage, style.color, style.borderRadius]; };
+    expect(await taxi.evaluate(skin)).toEqual(await heroButton.evaluate(skin));
+    await expect(header.getByRole('button', { name: 'Open navigation' })).toHaveCount(0);
+    expect(await page.getByPlaceholder('Pickup town').evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBeCloseTo(13.92, 1);
+    await expectNoPageOverflow(page);
+});
