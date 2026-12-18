@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ArrowUpRight, Menu, UserRound, X } from 'lucide-react';
-import { GlassNavbar } from './glass';
 
 const links = [
     ['/', 'Home'], ['/shared-taxi', 'Shared Taxi'], ['/private-transfers', 'Transfers'],
@@ -22,18 +21,18 @@ export function Navigation() {
     const toggle = useRef<HTMLButtonElement>(null);
 
     useEffect(() => {
-        const scroll = () => setScrolled(window.scrollY > 24);
         const compact = window.matchMedia('(max-width: 1100px)');
+        const scroll = () => setScrolled(!compact.matches && window.scrollY > 24);
         const reset = () => setOpenFor(null);
-        const closeOnWideScreen = () => { if (!compact.matches) reset(); };
+        const updateLayout = () => { scroll(); if (!compact.matches) reset(); };
         scroll();
         window.addEventListener('scroll', scroll, { passive: true });
         window.addEventListener('popstate', reset);
-        compact.addEventListener('change', closeOnWideScreen);
+        compact.addEventListener('change', updateLayout);
         return () => {
             window.removeEventListener('scroll', scroll);
             window.removeEventListener('popstate', reset);
-            compact.removeEventListener('change', closeOnWideScreen);
+            compact.removeEventListener('change', updateLayout);
         };
     }, []);
 
@@ -56,7 +55,7 @@ export function Navigation() {
             if (open && event.key === 'Escape') { event.preventDefault(); close(true); }
         }}>
             {open && <div className="mobile-nav-backdrop" aria-hidden="true" onClick={() => close(true)} />}
-            <GlassNavbar className="nav-row">
+            <div className="nav-row">
                 <Link className="brand" href="/" aria-label="MahiMaps home" onClick={() => close()}><img src="/assets/images/mahi-logo.webp" alt="MahiMaps" width="104" height="52" /></Link>
                 <nav className="nav-links" aria-label="Main navigation">
                     {links.map(([url, label]) => <Link href={url} key={url} className={url === '/shared-taxi' ? 'prominent' : ''} aria-current={path === url ? 'page' : undefined}>{label}</Link>)}
@@ -80,7 +79,7 @@ export function Navigation() {
                     </ul>
                     <div className="mobile-menu-action"><Link className="button" href="/shared-taxi#request" onClick={() => close()}>Request a Shared Taxi <ArrowUpRight size={17} aria-hidden="true" /></Link></div>
                 </nav>
-            </GlassNavbar>
+            </div>
         </header>
     );
 }

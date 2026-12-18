@@ -105,3 +105,55 @@ test('desktop header and original smaller desktop form type do not change', asyn
     expect(await page.getByPlaceholder('Pickup town').evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBeCloseTo(13.92, 1);
     await expectNoPageOverflow(page);
 });
+
+test('compact navigation stays two independently sized glass controls before and after scrolling', async ({ page, isMobile }) => {
+    // Exercise a phone-width touch viewport as well as the old 801–1100px fine-pointer gap.
+    await page.setViewportSize({ width: isMobile ? 437 : 874, height: 812 });
+    await page.goto('/');
+    const header = page.getByRole('banner');
+    const row = header.locator('.nav-row');
+    const logo = header.getByRole('link', { name: 'MahiMaps home' });
+    const menuButton = header.getByRole('button', { name: 'Open navigation', exact: true });
+    const menu = header.getByRole('navigation', { name: 'Mobile navigation' });
+    await expect(logo).toBeVisible();
+    await expect(menuButton).toBeVisible();
+    await expect(header.getByRole('navigation', { name: 'Main navigation' })).toHaveCount(0);
+    const noPaint = async (surface: Locator) => expect(await surface.evaluate(node => {
+        const css = getComputedStyle(node);
+        return [css.backgroundColor, css.backgroundImage, css.backdropFilter, css.boxShadow, css.pointerEvents,
+            getComputedStyle(node, '::before').content, getComputedStyle(node, '::after').content];
+    })).toEqual(['rgba(0, 0, 0, 0)', 'none', 'none', 'none', 'none', 'none', 'none']);
+
+    const initial = [(await logo.boundingBox())!, (await menuButton.boundingBox())!];
+    for (const bounds of initial) expect(bounds.height).toBeGreaterThanOrEqual(44);
+    expect(initial[0].x).toBeCloseTo(16, 0);
+    expect((isMobile ? 437 : 874) - initial[1].x - initial[1].width).toBeCloseTo(16, 0);
+    await noPaint(header);
+    await noPaint(row);
+
+    await page.evaluate(() => window.scrollTo({ top: 365, behavior: 'instant' }));
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(300);
+    await expect(header).not.toHaveClass(/is-scrolled/);
+    await noPaint(header);
+    await noPaint(row);
+    const after = [(await logo.boundingBox())!, (await menuButton.boundingBox())!];
+    for (const [i, bounds] of after.entries()) {
+        for (const key of ['x', 'y', 'width', 'height'] as const) expect(bounds[key]).toBeCloseTo(initial[i][key], 0);
+    }
+
+    const centerIsPage = await row.evaluate(node => {
+        const rect = node.getBoundingClientRect();
+        const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+        return !!hit && !node.closest('header')?.contains(hit);
+    });
+    expect(centerIsPage).toBe(true);
+    await expectNoPageOverflow(page);
+    await menuButton.focus();
+    await page.keyboard.press('Enter');
+    await expect(menu).toBeVisible();
+    await page.keyboard.press('Tab');
+    await expect(menu.getByRole('link', { name: 'Home', exact: true })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(menu).toBeHidden();
+    await expect(menuButton).toBeFocused();
+});
