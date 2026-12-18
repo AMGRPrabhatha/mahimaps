@@ -1,6 +1,6 @@
 const templates = ['intake_operations_email', 'intake_traveller_email'] as const;
 export type IntakeTemplate = typeof templates[number];
-export type IntakeEmailPayload = { kind?: string; reference?: string; record_id?: string; details?: Record<string, unknown> };
+export type IntakeEmailPayload = { kind?: string; reference?: string; record_id?: string; smoke_test?: boolean; details?: Record<string, unknown> };
 
 export function isIntakeEmailTemplate(template: string): template is IntakeTemplate {
     return (templates as readonly string[]).includes(template);
@@ -27,6 +27,39 @@ export function configuredIntakeEmail(env: NodeJS.ProcessEnv) {
         && singleMailbox(display ? display[1] : from)
         && singleMailbox(env.OPERATIONS_EMAIL) && singleMailbox(env.EMAIL_REPLY_TO)
         && !!httpsOrigin(env.NEXT_PUBLIC_ADMIN_URL);
+}
+
+// The operator pins one reference and two literal addresses. No request body can set them.
+export function configuredIntakeSmokeMail(env: NodeJS.ProcessEnv) {
+    const reference = env.INTAKE_EMAIL_SMOKE_REFERENCE;
+    const traveller = env.INTAKE_EMAIL_SMOKE_TRAVELLER_EMAIL;
+    const operations = env.INTAKE_EMAIL_SMOKE_OPERATIONS_EMAIL;
+    if (env.INTAKE_EMAIL_ENABLED !== 'false' || env.INTAKE_EMAIL_SMOKE_ENABLED !== 'true'
+        || !reference || !/^ENQ-[A-F0-9]{12}$/.test(reference)
+        || !traveller || !singleMailbox(traveller)
+        || !operations || operations !== env.OPERATIONS_EMAIL || operations !== env.EMAIL_REPLY_TO
+        || operations.toLowerCase() === traveller.toLowerCase()
+        || !configuredIntakeEmail(env)) return null;
+    return { reference, traveller, operations };
+}
+
+export function intakeSmokeMessage(
+    job: { template: string; recipient: string; channel: string; payload: IntakeEmailPayload },
+    scope: NonNullable<ReturnType<typeof configuredIntakeSmokeMail>>,
+) {
+    if (job.channel !== 'email' || job.payload?.smoke_test !== true || job.payload.kind !== 'contact'
+        || job.payload.reference !== scope.reference) return null;
+    if (job.template === 'intake_operations_email' && job.recipient === '@operations') return {
+        to: scope.operations,
+        subject: '[TEST] New MahiMaps contact enquiry',
+        text: 'This is a delivery test. A sample contact enquiry was received. No action is needed.',
+    };
+    if (job.template === 'intake_traveller_email' && job.recipient === scope.traveller) return {
+        to: scope.traveller,
+        subject: '[TEST] MahiMaps enquiry received',
+        text: 'Thank you. We received your test enquiry. This is a delivery test only.',
+    };
+    return null;
 }
 
 const kinds = {

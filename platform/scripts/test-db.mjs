@@ -437,5 +437,67 @@ try{
    assert.deepEqual(next,[{id:retryRef,first_intake_email_attempt_at:retry.first_intake_email_attempt_at}]);
  });
 
+ // Exact Contact fixture acceptance against real scratch database roles, with no transport.
+ const smokeMailbox='smoke-traveller@example.test';
+ const smokeInput={name:'MahiMaps Delivery Test',email:smokeMailbox,phone:'',subject:'[TEST] MahiMaps inbox smoke',
+   category:'general',message:'Synthetic delivery test only. No action is needed.'};
+ const smokeClaim=(connection,ref,email=smokeMailbox)=>connection.query('select * from public.claim_intake_email_smoke($1,$2)',[ref,email]);
+ async function newContact(input=smokeInput){
+   await as(null,'aal1','service_role');
+   return rpc('submit_enquiry',[{...input,idempotency_key:randomUUID()}]);
+ }
+ const smokeRef=await newContact(), otherSmokeRef=await newContact(), staleSmokeRef=await newContact();
+ const brokenSmokeRef=await newContact(), ordinaryRef=await newContact({...smokeInput,message:'A separate ordinary enquiry.'});
+ await test('030 grants exact-pair claim only to service_role, without outbox table access',async()=>{
+   const permission={code:'42501'};
+   await as(null,'aal1','anon');await assert.rejects(()=>smokeClaim(client,smokeRef),permission);
+   await as(owner,'aal2');await assert.rejects(()=>smokeClaim(client,smokeRef),permission);
+   await as(null,'aal1','service_role');await assert.rejects(()=>client.query('select id from public.notification_outbox'),permission);
+ });
+ await test('030 labels only the exact fixture and rejects wrong, expired and incomplete pairs without touching them',async()=>{
+   await client.query('reset role');
+   await client.query("update public.contact_enquiries set created_at=now()-interval '61 minutes' where reference=$1",[staleSmokeRef]);
+   await client.query("update public.notification_outbox set recipient='alternate@example.test' where payload->>'reference'=$1 and template='intake_traveller_email'",[brokenSmokeRef]);
+   const tags=(await client.query("select payload->>'reference' ref,payload->'smoke_test' tag from public.notification_outbox where payload->>'reference'=any($1)",[[smokeRef,otherSmokeRef,ordinaryRef]])).rows;
+   assert.equal(tags.filter(r=>r.ref===smokeRef && r.tag===true).length,2);
+   assert.equal(tags.filter(r=>r.ref===otherSmokeRef && r.tag===true).length,2);
+   assert.equal(tags.filter(r=>r.ref===ordinaryRef && r.tag===null).length,2);
+   await as(null,'aal1','service_role');
+   assert.equal((await smokeClaim(client,smokeRef,'alternate@example.test')).rowCount,0);
+   for(const ref of [ordinaryRef,staleSmokeRef,brokenSmokeRef,null]) assert.equal((await smokeClaim(client,ref)).rowCount,0);
+   await client.query('reset role');
+   assert.equal((await client.query("select count(*) from public.notification_outbox where payload->>'reference'=any($1) and (attempts<>0 or lease_token is not null)",[[smokeRef,otherSmokeRef,staleSmokeRef,brokenSmokeRef,ordinaryRef]])).rows[0].count,'0');
+ });
+ await test('030 leases only the exact pair, serializes concurrent manual calls, and does not replay a failed half',async()=>{
+   await client.query('reset role');
+   const snapshot=()=>client.query("select * from public.notification_outbox where (payload->>'reference') is distinct from $1 order by id",[smokeRef]);
+   const before=(await snapshot()).rows, second=pg.getPgClient();
+   await second.connect();
+   try{
+     await as(null,'aal1','service_role');await second.query('set role service_role');
+     const [one,two]=await Promise.all([smokeClaim(client,smokeRef),smokeClaim(second,smokeRef)]);
+     assert.deepEqual([one.rowCount,two.rowCount].sort(),[0,2]);
+     const pair=[...one.rows,...two.rows];
+     assert.deepEqual(pair.map(j=>j.payload.reference),[smokeRef,smokeRef]);
+     assert.deepEqual(pair.map(j=>j.recipient).sort(),['@operations',smokeMailbox]);
+     const op=pair.find(j=>j.recipient==='@operations'), traveller=pair.find(j=>j.recipient===smokeMailbox);
+     await rpc('record_delivery',[op.id,op.lease_token,'fake-smoke-provider','accepted']);
+     await rpc('finalize_delivery',[op.id,op.lease_token,true,'accepted']);
+     await rpc('finalize_delivery',[traveller.id,traveller.lease_token,false,'retry_email_429']);
+     await client.query('reset role');
+     await client.query('update public.notification_outbox set available_at=now(),attempts=0 where id=$1',[traveller.id]);
+     await as(null,'aal1','service_role');assert.equal((await smokeClaim(client,smokeRef)).rowCount,0);
+     await client.query('reset role');assert.deepEqual((await snapshot()).rows,before);
+   }finally{await second.end();}
+ });
+ await test('030 permanently excludes tagged jobs from legacy and normal intake claims',async()=>{
+   await as(null,'aal1','service_role');
+   const legacy=(await client.query("select payload from public.claim_notification_channels(array['email'],20)")).rows;
+   assert.ok(legacy.every(r=>r.payload.smoke_test!==true));
+   const normal=(await client.query("select payload from public.claim_intake_email_notifications(now()-interval '10 seconds',4)")).rows;
+   assert.ok(normal.some(r=>r.payload.reference===ordinaryRef));
+   assert.ok(normal.every(r=>r.payload.smoke_test!==true));
+ });
+
  console.log(`\n${passed} PostgreSQL assertions passed. Supabase Auth/Storage/Realtime delivery still require staging integration tests.`);
 }catch(e){console.error(e);process.exitCode=1}finally{if(client)await client.end().catch(()=>{});await pg.stop().catch(()=>{});console.log('Test cluster stopped. Scratch directory: '+directory)}
