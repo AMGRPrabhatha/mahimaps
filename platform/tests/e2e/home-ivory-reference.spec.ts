@@ -87,15 +87,16 @@ test('Home uses the same independent compact navigation controls as Shared Taxi'
             }),
         };
     });
-    for (const width of [320, 390, 874]) {
+    for (const width of [320, 390, 430, 874]) {
         await page.setViewportSize({ width, height: 720 });
         await page.goto('/shared-taxi');
         const standard = await compactStyle();
+        expect(await header.evaluate(el => getComputedStyle(el).marginBottom)).toBe('17px');
         await page.goto('/');
         await expect(header.getByRole('navigation', { name: 'Main navigation' })).toBeHidden();
         const frame = (await page.locator('.home-arrival-scene').boundingBox())!;
         const controls = (await header.locator('.nav-row').boundingBox())!;
-        expect(frame.y, String(width)).toBeGreaterThan(controls.y + controls.height);
+        expect(frame.y - controls.y - controls.height, String(width)).toBeCloseTo(width <= 740 ? 6 : 17, 0);
         const home = await compactStyle();
         expect(home, String(width)).toEqual(standard);
         expect(home.gap).toEqual(['rgba(0, 0, 0, 0)', 'none', 'none', 'none']);

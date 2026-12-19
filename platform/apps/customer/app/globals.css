@@ -317,6 +317,11 @@ html{scroll-padding-top:120px}body{background:var(--ivory);background-image:none
  .site-header .nav-actions>.account-link,.site-header .nav-actions>.button,.site-header .nav-actions>.mobile-shared{display:none!important}
 }
 
+/* Tighten the gap above the Home video on phones without moving the floating controls. */
+@media(max-width:740px){
+ .site-header[data-home-page]{margin-block-end:6px}
+}
+
 /* Mobile WebKit zooms focused text controls below 16px. Override decorative
    form font rules only at the editable control; never block page/pinch zoom. */
 @media(max-width:800px), (hover:none) and (pointer:coarse){

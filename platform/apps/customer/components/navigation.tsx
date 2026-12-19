@@ -69,7 +69,7 @@ export function Navigation() {
     }
 
     return (
-        <header className={'site-header' + (scrolled ? ' is-scrolled' : '')}>
+        <header className={'site-header' + (scrolled ? ' is-scrolled' : '')} data-home-page={path === '/' ? '' : undefined}>
             <div className="nav-row">
                 <Link className="brand" href="/" aria-label="MahiMaps home" onClick={() => close()}><img src="/assets/images/mahi-logo.webp" alt="MahiMaps" width="104" height="52" /></Link>
                 <nav className="nav-links" aria-label="Main navigation">
