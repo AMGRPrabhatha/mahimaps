@@ -7,7 +7,7 @@ import styles from './home-hero.module.css';
 export function HomeHero({ title, description, image }: { title: string; description: string; image: string }) {
     const poster = resolveHomeHeroPoster(image);
     return (
-        <section className={'home-arrival ' + styles.arrival} aria-labelledby="home-arrival-title">
+        <section className={'home-arrival ' + styles.arrival} data-phone-hero="home" aria-labelledby="home-arrival-title">
             <div className={'home-arrival-scene ' + styles.scene}>
                 <Image src={poster} alt={poster === defaultHomeHeroPoster ? "Palm trees beside the ocean" : ""} fill priority sizes="(max-width: 740px) 96vw, 92vw"/>
                 <HeroVideo poster={poster}/>

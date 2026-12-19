@@ -268,3 +268,34 @@
         grid-template-columns: minmax(0, 1fr);
     }
 }
+
+/* Bring only the non-interactive lead photo above breadcrumbs on phones. */
+@media (max-width: 700px) {
+    .page[data-phone-hero="destination"] {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        padding-block-start: 0;
+    }
+
+    .page[data-phone-hero="destination"] > .hero {
+        display: contents;
+    }
+
+    .page[data-phone-hero="destination"] .photo {
+        grid-area: 1 / 1;
+        margin-inline: 9px;
+    }
+
+    .page[data-phone-hero="destination"] > .breadcrumb {
+        grid-area: 2 / 1;
+        margin-block: 13px 10px;
+    }
+
+    .page[data-phone-hero="destination"] .heroCopy {
+        grid-area: 3 / 1;
+        margin-inline: 9px;
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        background: #f8f7f4;
+    }
+}

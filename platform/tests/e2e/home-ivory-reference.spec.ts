@@ -91,7 +91,7 @@ test('Home uses the same independent compact navigation controls as Shared Taxi'
         await page.setViewportSize({ width, height: 720 });
         await page.goto('/shared-taxi');
         const standard = await compactStyle();
-        expect(await header.evaluate(el => getComputedStyle(el).marginBottom)).toBe('17px');
+        expect(await header.evaluate(el => getComputedStyle(el).marginBottom)).toBe(width <= 700 ? '-50px' : '17px');
         await page.goto('/');
         await expect(header.getByRole('navigation', { name: 'Main navigation' })).toBeHidden();
         const frame = (await page.locator('.home-arrival-scene').boundingBox())!;
@@ -100,9 +100,9 @@ test('Home uses the same independent compact navigation controls as Shared Taxi'
         if (width <= 740) {
             expect(controls.y - frame.y, String(width)).toBeCloseTo(4, 0);
             expect(controls.y + controls.height, String(width)).toBeLessThan(frame.y + frame.height);
-            // The vertical placement changes only on Home; the control design and tap sizes are identical.
-            const withoutTop = (control: (string | number)[]) => control.filter((_, index) => index !== 4);
-            expect(home.controls.map(withoutTop), String(width)).toEqual(standard.controls.map(withoutTop));
+            // Each page aligns the same control design to its own existing photo width.
+            const design = (control: (string | number)[]) => control.filter((_, index) => index !== 3 && index !== 4);
+            expect(home.controls.map(design), String(width)).toEqual(standard.controls.map(design));
         } else {
             expect(frame.y - controls.y - controls.height, String(width)).toBeCloseTo(17, 0);
             expect(home.controls, String(width)).toEqual(standard.controls);

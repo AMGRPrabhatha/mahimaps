@@ -355,3 +355,34 @@
         margin-block-start: 15px;
     }
 }
+
+/* Bring only the non-interactive lead photo above breadcrumbs on phones. */
+@media (max-width: 700px) {
+    .page[data-phone-hero="tour"] {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        padding-block-start: 0;
+    }
+
+    .page[data-phone-hero="tour"] > .hero {
+        display: contents;
+    }
+
+    .page[data-phone-hero="tour"] .photo {
+        grid-area: 1 / 1;
+        margin-inline: 8px;
+    }
+
+    .page[data-phone-hero="tour"] > .breadcrumb {
+        grid-area: 2 / 1;
+        margin-block: 13px 10px;
+    }
+
+    .page[data-phone-hero="tour"] .heroCopy {
+        grid-area: 3 / 1;
+        margin-inline: 8px;
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        background: linear-gradient(130deg, #f6f3ec, #f9f8f5 68%);
+    }
+}

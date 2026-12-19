@@ -32,7 +32,7 @@ export function TourDetail({ item }: { item: Content }) {
     });
 
     return (
-        <article className={['container', styles.page].join(' ')} aria-labelledby="tour-title">
+        <article className={['container', styles.page].join(' ')} aria-labelledby="tour-title" data-phone-hero={photo ? "tour" : undefined}>
             <nav aria-label="Breadcrumb" className={styles.breadcrumb}>
                 <Link href="/">Home</Link>
                 <ChevronRight size={14} aria-hidden="true" />

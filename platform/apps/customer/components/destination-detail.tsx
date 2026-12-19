@@ -15,7 +15,7 @@ export function DestinationDetail({ item }: { item: Content }) {
     );
 
     return (
-        <article className={`container ${styles.page}`} aria-labelledby="destination-title">
+        <article className={`container ${styles.page}`} aria-labelledby="destination-title" data-phone-hero={item.image_url ? "destination" : undefined}>
             <nav className={styles.breadcrumb} aria-label="Breadcrumb">
                 <Link href="/">Home</Link>
                 <ChevronRight size={14} aria-hidden="true" />

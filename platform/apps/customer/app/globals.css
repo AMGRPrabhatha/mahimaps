@@ -326,6 +326,28 @@ html{scroll-padding-top:120px}body{background:var(--ivory);background-image:none
  }
 }
 
+/* The same two phone controls sit over actual lead media; text-only routes keep their normal clearance. */
+@media(max-width:700px){
+ .site-header{
+  --floating-top:max(1.1875rem,calc(env(safe-area-inset-top,0px) + .25rem));
+  --phone-content-gutter:24px;
+  --phone-photo-inset:0px
+ }
+ .site-header:has(+ #main > [data-phone-hero]:not([data-phone-hero="home"])){
+  margin-block-end:-3.125rem;
+  --floating-gutter:calc(var(--phone-content-gutter) + var(--phone-photo-inset) + .25rem)
+ }
+ .site-header:has(+ #main > [data-phone-hero="explore"]){--phone-photo-inset:10px}
+ .site-header:has(+ #main > [data-phone-hero="tour"]){--phone-photo-inset:8px}
+ .site-header:has(+ #main > [data-phone-hero="destination"]){--phone-photo-inset:9px}
+ .service-hero[data-phone-hero="split"] > .service-hero-image{order:-1}
+ .explore-hero[data-phone-hero="explore"] .explore-hero-panel{padding-block-start:0}
+ .explore-hero[data-phone-hero="explore"] .explore-hero-photo{order:-1}
+}
+@media(max-width:600px){
+ .site-header{--phone-content-gutter:18px}
+}
+
 /* Mobile WebKit zooms focused text controls below 16px. Override decorative
    form font rules only at the editable control; never block page/pinch zoom. */
 @media(max-width:800px), (hover:none) and (pointer:coarse){
