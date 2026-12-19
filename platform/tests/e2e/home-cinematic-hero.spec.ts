@@ -12,7 +12,7 @@ async function fillDraft(form: Locator) {
     await form.locator('[name=passengers]').selectOption('3');
 }
 
-test('The original visual stays open beside a readable left-aligned hero and compact request fields', async ({ page }) => {
+test('The surf frame centers the headline and keeps the playback control separate from the request fields', async ({ page }) => {
     await page.goto('/');
     const hero = page.getByRole('region', { name: 'Share the Ride. Explore Sri Lanka.' });
     const scene = hero.locator('.home-arrival-scene');
@@ -29,22 +29,27 @@ test('The original visual stays open beside a readable left-aligned hero and com
         await page.setViewportSize({ width, height: 920 });
         await expect(toggle).toBeVisible();
         expect(await title.evaluate(el => ({ align: getComputedStyle(el).textAlign, breaks: el.querySelectorAll('br').length })), String(width))
-            .toEqual({ align: 'left', breaks: 1 });
+            .toEqual({ align: 'center', breaks: 1 });
         const geometry = await form.evaluate(el => {
             const scene = el.closest('section')!.querySelector('.home-arrival-scene')!;
             const frame = scene.getBoundingClientRect();
             const control = scene.querySelector('button')!.getBoundingClientRect();
+            const copy = scene.querySelector('h1')!.parentElement!.getBoundingClientRect();
+            const bar = el.getBoundingClientRect();
             const fields = [...el.querySelectorAll('label')];
             const button = el.querySelector('button')!.getBoundingClientRect();
             return {
                 fits: document.documentElement.scrollWidth <= innerWidth + 1,
-                controlClearOfCopy: control.left >= frame.left + frame.width * .5 && (innerWidth >= 741 ? control.top >= frame.top + frame.height * .62 : control.top <= frame.top + 76),
+                centeredAndClear: Math.abs((copy.left + copy.right - frame.left - frame.right) / 2) <= 1
+                    && (innerWidth >= 741 ? control.top >= copy.bottom : control.bottom <= copy.top),
+                visiblePauseBounds: control.top >= frame.top && control.bottom <= bar.top
+                    && control.left >= frame.left + frame.width * .5 && control.right < frame.right,
                 clearWhiteFields: fields.every(field => getComputedStyle(field).borderTopWidth === '0px' && getComputedStyle(field.querySelector('span')!).color === 'rgb(255, 255, 255)'),
                 singleRow: Math.abs(button.top + button.height / 2 - (fields[0].getBoundingClientRect().top + fields[0].getBoundingClientRect().height / 2)) < 1,
                 dateWidth: fields[2].querySelector('input')!.getBoundingClientRect().width,
             };
         });
-        expect(geometry.fits && geometry.controlClearOfCopy && geometry.clearWhiteFields, String(width)).toBe(true);
+        expect(geometry.fits && geometry.centeredAndClear && geometry.visiblePauseBounds && geometry.clearWhiteFields, String(width)).toBe(true);
         expect(geometry.singleRow, String(width)).toBe(width >= 1024);
         expect(geometry.dateWidth, String(width)).toBeGreaterThan(120);
     }

@@ -23,7 +23,9 @@ test('The Home booking bar floats over the footage while date, dropdown and keyb
             const style = getComputedStyle(el);
             return {
                 fit: document.documentElement.scrollWidth <= innerWidth + 1,
-                footprint: (Math.min(frame.bottom, bar.bottom) - bar.top) / bar.height,
+                contained: bar.top > frame.top && bar.bottom < frame.bottom && bar.left > frame.left && bar.right < frame.right,
+                fieldsStartAligned: getComputedStyle(el.querySelector('label')!).textAlign === 'start',
+                opacity: style.backgroundColor,
                 overshootsVideo: video.bottom > bar.top,
                 filter: style.backdropFilter,
                 fields: [...el.querySelectorAll('label')].every(field => {
@@ -34,7 +36,8 @@ test('The Home booking bar floats over the footage while date, dropdown and keyb
         });
         expect(measured.fit && measured.fields, String(width)).toBe(true);
         expect(measured.filter).toContain('blur(14px)');
-        expect(measured.footprint, String(width)).toBeGreaterThan(width >= 1024 ? .8 : .12);
+        expect(measured.contained && measured.fieldsStartAligned, String(width)).toBe(true);
+        expect(measured.opacity).toBe('rgba(16, 39, 52, 0.16)');
         expect(measured.overshootsVideo).toBe(false);
         expect(await date.evaluate(el => getComputedStyle(el).colorScheme)).toBe('dark');
         expect(await travellers.evaluate(el => getComputedStyle(el).backgroundImage)).toContain("stroke='white'");

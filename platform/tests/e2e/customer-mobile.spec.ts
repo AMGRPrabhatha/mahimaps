@@ -134,8 +134,10 @@ test('compact navigation stays two independently sized glass controls before and
 
     const initial = [(await logo.boundingBox())!, (await menuButton.boundingBox())!];
     for (const bounds of initial) expect(bounds.height).toBeGreaterThanOrEqual(44);
-    expect(initial[0].x).toBeCloseTo(16, 0);
-    expect((isMobile ? 437 : 874) - initial[1].x - initial[1].width).toBeCloseTo(16, 0);
+    const frame = (await page.locator('.home-arrival-scene').boundingBox())!;
+    expect(initial[0].x - frame.x).toBeCloseTo(isMobile ? 8 : 12, 0);
+    expect(frame.x + frame.width - initial[1].x - initial[1].width).toBeCloseTo(isMobile ? 8 : 12, 0);
+    expect(initial[0].y).toBeGreaterThan(frame.y);
     await noPaint(header);
     await noPaint(row);
 

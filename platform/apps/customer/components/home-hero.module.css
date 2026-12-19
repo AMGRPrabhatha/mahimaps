@@ -1,22 +1,27 @@
 .arrival {
-    width: 100%;
-    margin-bottom: clamp(35px, 5vw, 70px);
+    width: 91.666667%;
+    max-width: 1840px;
+    margin: 0 auto clamp(35px, 5vw, 70px);
+    /* The Home sticky glass navbar is inset by this same amount. */
+    padding-top: clamp(12px, 1.25vw, 20px);
 }
 
 .scene {
     position: relative;
     isolation: isolate;
     display: grid;
-    grid-template-rows: minmax(240px, 1fr) auto;
+    grid-template-areas: 'copy' 'playback' 'booking';
+    grid-template-rows: minmax(min-content, 1fr) auto auto;
+    grid-template-columns: minmax(0, 1fr);
     align-items: center;
-    gap: clamp(28px, 5.15vh, 58px);
-    min-height: 100vh;
-    min-height: 100svh;
+    row-gap: 10px;
+    min-height: clamp(454px, 34vw, 525px);
     overflow: hidden;
     contain: paint;
-    padding: clamp(100px, 13vh, 146px) max(4.9vw, 24px) clamp(19px, 3.4vh, 39px);
+    padding: clamp(100px, 8vw, 121px) max(.75vw, 10px) clamp(20px, 1.8vw, 29px);
+    border-radius: clamp(24px, 2.23vw, 36px);
     background: #193749;
-    text-align: left;
+    text-align: center;
 }
 
 .scene > img,
@@ -42,7 +47,7 @@
     display: none;
 }
 
-/* Narrow top/bottom contrast shelves and a soft left light falloff, not a screen-wide wash. */
+/* Keep the sides open and shade the center, nav, and form only for bright footage. */
 .scene::before {
     content: '';
     position: absolute;
@@ -51,73 +56,48 @@
     pointer-events: none;
     background:
         linear-gradient(180deg, rgb(2 15 25 / .67), rgb(2 15 25 / .57) 70px, rgb(4 22 30 / .22) 138px, transparent 220px),
-        linear-gradient(0deg, rgb(2 16 22 / .77), rgb(3 18 25 / .67) 79px, rgb(5 21 27 / .41) 155px, transparent 254px),
-        radial-gradient(ellipse 59% 51% at 13% 47%, rgb(1 18 26 / .78), rgb(1 18 26 / .69) 42%, rgb(1 18 26 / .28) 77%, transparent 100%);
+        linear-gradient(0deg, rgb(2 16 22 / .74), rgb(3 18 25 / .66) 58px, rgb(5 21 27 / .43) 111px, rgb(5 21 27 / .15) 151px, transparent 193px),
+        radial-gradient(ellipse 53% 44% at 50% 47%, rgb(2 19 28 / .59), rgb(2 19 28 / .53) 45%, rgb(2 19 28 / .19) 77%, transparent 100%);
 }
 
 .copy {
     position: relative;
-    justify-self: start;
-    max-width: min(48rem, 68%);
+    grid-area: copy;
+    justify-self: center;
+    max-width: min(48rem, 94%);
     min-width: 0;
+    padding-inline: max(6px, 1vw);
 }
 
 .copy h1 {
     margin: 0;
     color: #fff;
     font-family: inherit;
-    font-size: clamp(2.7rem, 5.7vw, 5.75rem);
+    font-size: clamp(2.58rem, 4.6vw, 4.75rem);
     font-weight: 625;
-    line-height: 1;
-    letter-spacing: -.07em;
+    line-height: 1.08;
+    letter-spacing: -.066em;
     text-wrap: balance;
     overflow-wrap: anywhere;
     text-shadow: 0 2px 18px rgb(3 15 23 / .43);
 }
 
 .copy p {
-    max-width: 39ch;
-    margin: clamp(12px, 2vw, 23px) 0 0;
+    max-width: 64ch;
+    margin: clamp(13px, 1.65vw, 22px) auto 0;
     color: #fff;
-    font-size: clamp(.94rem, 1.28vw, 1.12rem);
-    font-weight: 575;
+    font-size: clamp(.94rem, 1.18vw, 1.1rem);
+    font-weight: 560;
     line-height: 1.55;
     text-shadow: 0 1px 7px rgb(1 15 23 / .87);
 }
 
-.action {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: .72rem;
-    min-height: 48px;
-    margin-top: clamp(19px, 3.1vw, 36px);
-    padding: 5px 5px 5px 1rem;
-    border: 1px solid rgb(245 255 213 / .59);
-    border-radius: 999px;
-    background: #d4ec31;
-    color: #1e3127;
-    box-shadow: 0 4px 14px rgb(9 31 13 / .2);
-    font-size: clamp(.84rem, 1.14vw, .99rem);
-    font-weight: 770;
-    text-decoration: none;
-}
-
-.action:hover {
-    background: #e5f65e;
-    color: #17271f;
-}
-
-.action:focus-visible {
-    outline: 2px solid #fff;
-    outline-offset: 4px;
-}
-
 .scene :global(.home-video-toggle) {
-    position: absolute;
+    position: relative;
     z-index: 1;
-    right: max(4.9vw, 24px);
-    bottom: clamp(126px, 18.7vh, 190px);
+    grid-area: playback;
+    justify-self: end;
+    margin-inline-end: max(0px, calc((100% - 1500px) / 2));
     display: inline-flex;
     align-items: center;
     gap: .42rem;
@@ -153,11 +133,13 @@
 .arrival :global(.quick-request-overlay) {
     position: relative;
     z-index: 1;
+    grid-area: booking;
     width: 100%;
     max-width: 1500px;
     align-self: end;
     justify-self: center;
     margin: 0;
+    text-align: start;
 }
 
 .arrival :global(.quick-request) {
@@ -299,6 +281,10 @@
 }
 
 @media (min-width: 741px) and (max-width: 940px) {
+    .scene {
+        min-height: 488px;
+    }
+
     .arrival :global(.quick-request) form {
         grid-template-columns: repeat(4, minmax(0, 1fr));
     }
@@ -307,25 +293,29 @@
         grid-column: 3 / -1;
         justify-self: stretch;
     }
-
-    .scene :global(.home-video-toggle) {
-        bottom: 207px;
-    }
 }
 
 @media (max-width: 740px) {
+    .arrival {
+        width: calc(100% - 2 * clamp(8px, 2.4vw, 17px));
+        padding-top: 8px;
+    }
+
     .scene {
-        grid-template-rows: minmax(320px, 1fr) auto;
-        align-items: end;
-        gap: clamp(25px, 5.05vh, 43px);
-        padding: 79px max(4.5vw, 14px) clamp(17px, 3.2vh, 27px);
+        grid-template-areas: 'copy' 'booking';
+        grid-template-rows: minmax(min-content, 1fr) auto;
+        gap: clamp(20px, 3.5vh, 29px);
+        min-height: 550px;
+        min-height: clamp(530px, 76svh, 630px);
+        padding: 114px clamp(8px, 2.3vw, 16px) clamp(17px, 3.2vh, 25px);
+        border-radius: clamp(21px, 5.2vw, 30px);
     }
 
     .scene::before {
         background:
             linear-gradient(180deg, rgb(3 15 24 / .56), rgb(4 18 26 / .26) 96px, transparent 158px),
             linear-gradient(0deg, rgb(2 16 23 / .78), rgb(3 17 24 / .64) 211px, rgb(6 22 28 / .30) 340px, transparent 460px),
-            radial-gradient(ellipse 113% 45% at 6% 48%, rgb(2 19 27 / .74), rgb(2 19 27 / .59) 58%, transparent 100%);
+            radial-gradient(ellipse 86% 43% at 50% 42%, rgb(2 19 27 / .65), rgb(2 19 27 / .58) 47%, transparent 100%);
     }
 
     .scene > img {
@@ -337,16 +327,17 @@
     }
 
     .scene :global(.home-video-toggle) {
-        top: 74px;
-        right: max(4.5vw, 14px);
-        bottom: auto;
+        position: absolute;
+        grid-area: auto;
+        top: 68px;
+        right: clamp(9px, 2.6vw, 17px);
+        margin-inline-end: 0;
         min-height: 44px;
     }
 
     .copy {
         max-width: 100%;
-        align-self: end;
-        padding-inline: max(1.8vw, 6px);
+        padding-inline: max(1.6vw, 5px);
     }
 
     .copy h1 {
@@ -356,10 +347,6 @@
     .copy p {
         max-width: 30ch;
         font-size: .94rem;
-    }
-
-    .action {
-        margin-top: 19px;
     }
 
     .arrival :global(.quick-request) form {
@@ -433,7 +420,6 @@
         background: Canvas;
     }
 
-    .action,
     .arrival :global(.quick-request) form > :global(.button) {
         background: ButtonFace;
         color: ButtonText;

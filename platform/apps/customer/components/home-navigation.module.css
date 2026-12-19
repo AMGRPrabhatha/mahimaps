@@ -10,10 +10,11 @@
 
 @media (min-width: 1101px) {
     .home:global(.site-header) {
-        --hero-nav-reserve: 98px;
+        --hero-nav-offset: calc(clamp(12px, 1.25vw, 20px) + clamp(14px, 2.15vh, 26px));
+        --hero-nav-reserve: calc(65px + var(--hero-nav-offset));
         min-height: var(--hero-nav-reserve);
         margin: 0 0 calc(-1 * var(--hero-nav-reserve));
-        padding-top: clamp(14px, 2.15vh, 26px);
+        padding-top: var(--hero-nav-offset);
     }
 
     .home:global(.site-header) :global(.nav-row),
@@ -184,6 +185,8 @@
 @media (max-width: 1100px) {
     .home:global(.site-header),
     .home:global(.site-header.is-scrolled) {
+        --floating-top: max(1.25rem, calc(env(safe-area-inset-top, 0px) + 9px));
+        --floating-gutter: calc(4.166667vw + 12px);
         margin-block-end: calc(-46px - var(--floating-top));
     }
 
@@ -224,6 +227,13 @@
         .home.pastHero:global(.site-header) :is(:global(.brand), :global(.menu-button)) {
             background: linear-gradient(153deg, rgb(242 251 253 / .19), transparent 60%), rgb(22 40 48 / .85);
         }
+    }
+}
+
+@media (max-width: 740px) {
+    .home:global(.site-header),
+    .home:global(.site-header.is-scrolled) {
+        --floating-gutter: calc(clamp(8px, 2.4vw, 17px) + 8px);
     }
 }
 
