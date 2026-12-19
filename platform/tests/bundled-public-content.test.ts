@@ -88,6 +88,47 @@ describe('curated public content with a configured CMS', () => {
         expect((await faqItems())[0]).toEqual({ question: originalQuestion, answer: 'Published answer override' });
     });
 
+    it('gives the bundled Home wall six ordered, distinct images without changing the dedicated Gallery', async () => {
+        vi.stubEnv('MAHIMAPS_BUNDLED_PUBLIC_CONTENT', 'true');
+        const photos = (await gallery('home-postcards')).slice(0, 6);
+        expect(photos.map(photo => photo.title)).toEqual([
+            'Sigiriya Rock Fortress', 'Mirissa Beach', 'Ella Hills', 'Galle Fort', 'Nine Arch Bridge', 'Temple of the Tooth',
+        ]);
+        expect(new Set(photos.map(photo => photo.url)).size).toBe(6);
+        expect(photos[2]).toMatchObject({
+            url: '/assets/images/destination-ella.webp',
+            alt: 'Illustration of Ella Gap seen from a tea-covered hillside',
+        });
+        expect(photos[4].url).toBe('/assets/images/ella-nine-arch.webp');
+        expect((await gallery('gallery-page'))[2].title).toBe('Pilkington Point (Haputale)');
+        expect((await gallery())[2].url).toBe('/assets/images/ella-nine-arch.webp');
+    });
+
+    it('retains a published Ella photo even when its source URL matches the legacy pair', async () => {
+        vi.stubEnv('MAHIMAPS_BUNDLED_PUBLIC_CONTENT', 'true');
+        backend.data.media_assets = [
+            { id: 'ella-cms', url: '/assets/images/ella-nine-arch.webp', title: 'Ella Hills', alt: 'CMS authored alt', published: true },
+            { id: 'draft-ella', url: '/assets/images/destination-ella.webp', title: 'Draft', published: false },
+        ];
+        const photos = await gallery('home-postcards');
+        expect(photos[2]).toMatchObject({
+            id: 'ella-cms', url: '/assets/images/ella-nine-arch.webp', title: 'Ella Hills', alt: 'CMS authored alt',
+        });
+        expect(photos.some(photo => photo.id === 'draft-ella')).toBe(false);
+    });
+
+    it.each([0, 1, 2, 3, 4, 5])('uses the exact ordered CMS pictures when only %s are published and bundled content is off', async count => {
+        backend.data.media_assets = [
+            { id: 'hidden', url: '/draft.webp', title: 'Draft', published: false },
+            ...Array.from({ length: count }, (_, i) => ({
+                id: `published-${i}`, url: `/gallery-${i}.webp`, title: `Photo ${i}`, alt: `Photo ${i} alt`, published: true,
+            })),
+        ];
+        expect((await gallery('home-postcards')).map(photo => photo.id)).toEqual(
+            Array.from({ length: count }, (_, i) => `published-${i}`),
+        );
+    });
+
     it('does not fabricate policy, journal, testimonial or settings content, and does not hide errors', async () => {
         vi.stubEnv('MAHIMAPS_BUNDLED_PUBLIC_CONTENT', 'true');
         backend.data.content_entries = [

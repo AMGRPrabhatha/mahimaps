@@ -62,7 +62,7 @@ const readSetting=cache(async(key:string)=>{const{data,error}=await(await db()).
 export async function setting<T>(key:string,fallback:T):Promise<T>{if(!configured())return fallback;const value=await readSetting(key);if(value===undefined||value===null)return fallback;if(typeof fallback==='object'&&!Array.isArray(fallback)&&typeof value==='object'&&!Array.isArray(value))return{...fallback,...value};return value;}
 type GalleryPhoto={id:string;url:string;alt:string;title:string;caption:string;category:string;thumbnail_url?:string;thumbnail_position?:string};
 const fallbackGallery=():GalleryPhoto[]=>legacy.gallery.map((g,i)=>({id:String(i),url:g.img,title:g.title,alt:g.title,caption:g.desc,category:g.category}));
-type GalleryPresentation = "default" | "gallery-page";
+type GalleryPresentation = "default" | "gallery-page" | "home-postcards";
 type GalleryPageCover = Pick<GalleryPhoto, "url" | "alt"> & Partial<Pick<GalleryPhoto, "title" | "caption" | "thumbnail_position">> & { original: string };
 const galleryPageCovers = new Map<string, GalleryPageCover>([
     ["Sigiriya Rock Fortress", {
@@ -148,8 +148,15 @@ const galleryPageCovers = new Map<string, GalleryPageCover>([
 function galleryWithFallback(presentation: GalleryPresentation, published: GalleryPhoto[] = []): GalleryPhoto[] {
     const fallback = fallbackGallery();
     const photos = published.length ? mergePublicContent(fallback, published, item => item.url) : fallback;
-    if (presentation !== "gallery-page") return photos;
+    if (presentation === "default") return photos;
     const untouchedFallback = new Set(fallback);
+    if (presentation === "home-postcards") {
+        // The bundled Ella and Nine Arch entries share a path. Give only the Home fallback Ella card its own scene.
+        return photos.map(photo => untouchedFallback.has(photo)
+            && photo.title === "Ella Hills" && photo.url === "/assets/images/ella-nine-arch.webp"
+            ? { ...photo, url: "/assets/images/destination-ella.webp", alt: "Illustration of Ella Gap seen from a tea-covered hillside" }
+            : photo);
+    }
     // Resolve CMS precedence by original URL before choosing alternate art for this page.
     return photos.map(photo => {
         const cover = untouchedFallback.has(photo) ? galleryPageCovers.get(photo.title) : undefined;
