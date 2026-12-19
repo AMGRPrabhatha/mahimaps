@@ -190,7 +190,7 @@
     background: rgb(242 253 255 / .11);
 }
 
-.arrival :global(.quick-request) label > span {
+.arrival :global(.quick-request) label > span:first-child {
     gap: 6px;
     margin: 0;
     color: #f2f5f3;
@@ -200,7 +200,7 @@
     text-shadow: 0 1px 4px rgb(2 14 16 / .72);
 }
 
-.arrival :global(.quick-request) label > span svg {
+.arrival :global(.quick-request) label > span:first-child svg {
     flex: none;
     width: 13px;
     height: 13px;
@@ -232,6 +232,14 @@
 
 .arrival :global(.quick-request) input::-webkit-calendar-picker-indicator {
     opacity: .96;
+}
+
+.arrival :global(.quick-date-field) {
+    display: contents;
+}
+
+.arrival :is(:global(.quick-date-placeholder), :global(.quick-date-indicator)) {
+    display: none;
 }
 
 .arrival :global(.quick-request) select {
@@ -390,6 +398,51 @@
     .arrival :global(.quick-request) input,
     .arrival :global(.quick-request) select {
         min-height: 36px;
+    }
+
+    .arrival :global(.quick-date-field) {
+        position: relative;
+        display: grid;
+        min-width: 0;
+    }
+
+    .arrival :global(.quick-date-field) input::-webkit-calendar-picker-indicator {
+        /* The visible icon does not intercept the native calendar button. */
+        opacity: 0;
+    }
+
+    .arrival :global(.quick-date-indicator) {
+        position: absolute;
+        display: block;
+        inset-block-start: 50%;
+        inset-inline-end: 2px;
+        transform: translateY(-50%);
+        color: #f2f5f3;
+        pointer-events: none;
+    }
+
+    .arrival :global(.quick-date-field[data-empty]) input:not(:focus-visible) {
+        color: transparent;
+        text-shadow: none;
+    }
+
+    .arrival :global(.quick-date-field[data-empty]) input:not(:focus-visible)::-webkit-datetime-edit {
+        opacity: 0;
+    }
+
+    .arrival :global(.quick-date-field[data-empty]) input:not(:focus-visible) + :global(.quick-date-placeholder) {
+        position: absolute;
+        display: flex;
+        align-items: center;
+        inset-block: 0;
+        inset-inline: 0 20px;
+        color: #fff;
+        font-size: 1rem;
+        font-weight: 600;
+        line-height: 1.35;
+        text-shadow: 0 1px 4px rgb(2 14 16 / .76);
+        white-space: nowrap;
+        pointer-events: none;
     }
 
     .arrival :global(.quick-request) form > :global(.button) {

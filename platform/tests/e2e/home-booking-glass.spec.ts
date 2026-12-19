@@ -91,3 +91,62 @@ test('The unsupported-blur fallback stays readable without the backdrop effect',
     expect(fallback).toEqual([true, 'none', 'rgb(37, 45, 44)', 'rgb(255, 255, 255)']);
     await expect(form.getByRole('button', { name: 'Request a ride' })).toBeVisible();
 });
+
+test('phone date prompt is visible only when empty without replacing the native field', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 720 });
+    await page.goto('/');
+    const form = page.getByRole('form', { name: 'Quick journey request' });
+    const date = form.getByRole('textbox', { name: 'Travel date', exact: true });
+    const prompt = form.getByText('Select date', { exact: true });
+    const icon = form.locator('.quick-date-indicator');
+
+    await expect(date).toHaveAttribute('type', 'date');
+    await expect(date).toHaveAttribute('required', '');
+    await expect(date).toHaveValue('');
+    await expect(prompt).toBeVisible();
+    await expect(prompt).toHaveAttribute('aria-hidden', 'true');
+    await expect(icon).toBeVisible();
+    expect(await date.evaluate(input => {
+        const target = input.parentElement!.querySelector('.quick-date-placeholder')!.getBoundingClientRect();
+        const hit = document.elementFromPoint(target.x + 24, target.y + target.height / 2);
+        return hit === input && parseFloat(getComputedStyle(input).fontSize) >= 16
+            && document.documentElement.scrollWidth <= innerWidth;
+    })).toBe(true);
+
+    const minimum = await date.getAttribute('min');
+    expect(minimum).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    const dateAtOffset = (offset: number) => {
+        const value = new Date(minimum + 'T00:00:00Z');
+        value.setUTCDate(value.getUTCDate() + offset);
+        return value.toISOString().slice(0, 10);
+    };
+    await date.fill(dateAtOffset(3));
+    await date.blur();
+    await expect(prompt).toBeHidden();
+    await expect(date).toHaveValue(dateAtOffset(3));
+    expect(await date.evaluate((el: HTMLInputElement) => el.validity.valid)).toBe(true);
+
+    await date.fill(dateAtOffset(-1));
+    await date.blur();
+    await expect(prompt).toBeHidden();
+    await expect(date).toHaveValue(dateAtOffset(-1));
+    expect(await date.evaluate((el: HTMLInputElement) => el.validity.rangeUnderflow)).toBe(true);
+
+    await date.fill('');
+    await date.blur();
+    await expect(prompt).toBeVisible();
+    expect(await date.evaluate((el: HTMLInputElement) => el.validity.valueMissing)).toBe(true);
+});
+
+test('desktop keeps the original native date display', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'The desktop style check uses a desktop browser.');
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    const form = page.getByRole('form', { name: 'Quick journey request' });
+    const date = form.getByRole('textbox', { name: 'Travel date', exact: true });
+    await expect(date).toHaveValue('');
+    await expect(form.getByText('Select date', { exact: true })).toBeHidden();
+    await expect(form.locator('.quick-date-indicator')).toBeHidden();
+    expect(await date.evaluate(el => [getComputedStyle(el.parentElement!).display, getComputedStyle(el).color]))
+        .toEqual(['contents', 'rgb(255, 255, 255)']);
+});
