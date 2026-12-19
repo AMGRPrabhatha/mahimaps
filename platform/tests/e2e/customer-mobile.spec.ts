@@ -107,8 +107,8 @@ test('desktop Home utility and form keep real actions and original smaller deskt
     const taxi = header.getByRole('link', { name: 'Request a taxi', exact: true });
     await expect(taxi).toHaveAttribute('href', '/shared-taxi#request');
     const heroButton = page.locator('.quick-request').getByRole('button', { name: 'Request a ride' });
-    expect(await taxi.evaluate(el => getComputedStyle(el).color)).toBe('rgb(42, 35, 30)');
-    expect(await heroButton.evaluate(el => getComputedStyle(el).backgroundColor)).toBe('rgb(255, 255, 255)');
+    expect(await taxi.evaluate(el => getComputedStyle(el).color)).toBe('rgb(31, 50, 40)');
+    expect(await heroButton.evaluate(el => getComputedStyle(el).backgroundColor)).toBe('rgb(212, 236, 49)');
     await expect(header.getByRole('button', { name: 'Open navigation' })).toHaveCount(0);
     expect(await page.getByPlaceholder('Pickup town').evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBeCloseTo(13.92, 1);
     await expectNoPageOverflow(page);

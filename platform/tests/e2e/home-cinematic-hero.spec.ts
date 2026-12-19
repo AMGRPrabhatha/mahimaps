@@ -38,8 +38,8 @@ test('The original visual stays open beside a readable left-aligned hero and com
             const button = el.querySelector('button')!.getBoundingClientRect();
             return {
                 fits: document.documentElement.scrollWidth <= innerWidth + 1,
-                controlClearOfCopy: control.left >= frame.left + frame.width * .5 && (innerWidth >= 1101 ? control.top >= frame.top + frame.height * .72 : control.top <= frame.top + 26),
-                clearWhiteFields: fields.every(field => getComputedStyle(field).borderTopWidth === '0px' && getComputedStyle(field.querySelector('span')!).color === 'rgb(255, 250, 244)'),
+                controlClearOfCopy: control.left >= frame.left + frame.width * .5 && (innerWidth >= 741 ? control.top >= frame.top + frame.height * .62 : control.top <= frame.top + 76),
+                clearWhiteFields: fields.every(field => getComputedStyle(field).borderTopWidth === '0px' && getComputedStyle(field.querySelector('span')!).color === 'rgb(255, 255, 255)'),
                 singleRow: Math.abs(button.top + button.height / 2 - (fields[0].getBoundingClientRect().top + fields[0].getBoundingClientRect().height / 2)) < 1,
                 dateWidth: fields[2].querySelector('input')!.getBoundingClientRect().width,
             };

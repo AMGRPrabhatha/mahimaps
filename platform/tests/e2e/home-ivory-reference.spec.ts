@@ -5,8 +5,8 @@ test.beforeEach(async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
 });
 
-test('Home keeps real links in a floating centered capsule and other desktop routes retain their header', async ({ page, isMobile }) => {
-    test.skip(isMobile, 'The reference capsule is desktop-only; compact navigation has its own tests.');
+test('The full-screen Home uses one desktop lens, real links and a separate other-page header', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'Desktop glass composition has its own breakpoint.');
     await page.goto('/');
     const header = page.getByRole('banner');
     const nav = header.getByRole('navigation', { name: 'Main navigation' });
@@ -15,34 +15,59 @@ test('Home keeps real links in a floating centered capsule and other desktop rou
         await page.setViewportSize({ width, height: 960 });
         const geometry = await header.evaluate(el => {
             const frame = document.querySelector('.home-arrival-scene')!.getBoundingClientRect();
-            const nav = el.querySelector('.nav-links')!.getBoundingClientRect();
-            const brand = el.querySelector('.brand')!.getBoundingClientRect();
-            const actions = el.querySelector('.nav-actions')!.getBoundingClientRect();
+            const row = el.querySelector('.nav-row')!;
+            const lens = row.getBoundingClientRect();
+            const actions = el.querySelector('.nav-actions')!;
+            const list = el.querySelector('.nav-links')!;
+            const brand = el.querySelector('.brand')!;
             return {
-                noBar: getComputedStyle(el).backgroundColor === 'rgba(0, 0, 0, 0)' && getComputedStyle(el).pointerEvents === 'none',
-                centered: Math.abs(nav.x + nav.width / 2 - innerWidth / 2) <= 2,
-                inScene: nav.top > frame.top + 8 && nav.bottom < frame.bottom && brand.right < nav.left && actions.left > nav.right,
-                fits: document.documentElement.scrollWidth <= innerWidth + 1,
+                fullScene: frame.left <= 1 && frame.top <= 1 && frame.right >= innerWidth - 1 && frame.bottom >= innerHeight - 1,
+                center: Math.abs(lens.x + lens.width / 2 - innerWidth / 2) <= 2,
+                oneLens: getComputedStyle(row).backdropFilter.includes('blur')
+                    && getComputedStyle(brand).backdropFilter === 'none' && getComputedStyle(actions).backdropFilter === 'none',
+                allFit: brand.getBoundingClientRect().right < list.getBoundingClientRect().left
+                    && actions.getBoundingClientRect().left > list.getBoundingClientRect().right
+                    && document.documentElement.scrollWidth <= innerWidth + 1,
             };
         });
-        expect(geometry, String(width)).toEqual({ noBar: true, centered: true, inScene: true, fits: true });
+        expect(geometry, String(width)).toEqual({ fullScene: true, center: true, oneLens: true, allFit: true });
     }
 
     await expect(nav.getByRole('link')).toHaveCount(9);
     await expect(nav.getByRole('link', { name: 'Home', exact: true })).toHaveAttribute('aria-current', 'page');
-    expect(await nav.getByRole('link', { name: 'Home', exact: true }).evaluate(el => getComputedStyle(el).backgroundColor))
-        .toBe('rgb(32, 27, 23)');
+    expect(await nav.getByRole('link', { name: 'Home', exact: true }).evaluate(el => getComputedStyle(el).color)).toBe('rgb(255, 255, 255)');
     await expect(header.getByRole('link', { name: 'My account', exact: true })).toHaveAttribute('href', '/login');
     await expect(header.getByRole('link', { name: 'Request a taxi', exact: true })).toHaveAttribute('href', '/shared-taxi#request');
 
-    await page.evaluate(() => scrollTo({ top: 760, behavior: 'instant' }));
-    await expect(header).toHaveClass(/is-scrolled/);
+    await page.evaluate(() => scrollTo({ top: 1250, behavior: 'instant' }));
+    await expect(header).toHaveClass(/pastHero/);
     expect((await nav.boundingBox())!.y).toBeLessThan(45);
-    expect(await nav.evaluate(el => getComputedStyle(el).backgroundColor)).toMatch(/255, 250, 243/);
+    expect(await header.locator('.nav-row').evaluate(el => getComputedStyle(el).backgroundColor)).toMatch(/18, 34, 43/);
     await nav.getByRole('link', { name: 'Tours', exact: true }).click();
     await expect(page).toHaveURL(/\/tours$/);
     await expect(header.getByRole('link', { name: 'Tours', exact: true })).toHaveAttribute('aria-current', 'page');
     expect(await header.evaluate(el => getComputedStyle(el).backgroundColor)).not.toBe('rgba(0, 0, 0, 0)');
+});
+
+test('Compact Home controls use independent glass with no painted or blurred joining bar', async ({ page }) => {
+    for (const width of [320, 390, 874]) {
+        await page.setViewportSize({ width, height: 720 });
+        await page.goto('/');
+        const header = page.getByRole('banner');
+        const colors = await header.evaluate(el => {
+            const frame = document.querySelector('.home-arrival-scene')!.getBoundingClientRect();
+            const row = el.querySelector('.nav-row')!;
+            const brand = el.querySelector('.brand')!;
+            const button = el.querySelector('.menu-button')!;
+            return {
+                fills: frame.left <= 1 && frame.top <= 1 && frame.right >= innerWidth - 1,
+                transparentGap: getComputedStyle(row).backgroundColor === 'rgba(0, 0, 0, 0)' && getComputedStyle(row).backdropFilter === 'none',
+                lenses: getComputedStyle(brand).backdropFilter.includes('blur') && getComputedStyle(button).backdropFilter.includes('blur'),
+            };
+        });
+        expect(colors, String(width)).toEqual({ fills: true, transparentGap: true, lenses: true });
+        await expect(header.getByRole('navigation', { name: 'Main navigation' })).toBeHidden();
+    }
 });
 
 test('The editorial hero CTA focuses the existing on-page form, without booking or collecting new data', async ({ page }) => {
@@ -51,8 +76,8 @@ test('The editorial hero CTA focuses the existing on-page form, without booking 
     const cta = hero.getByRole('link', { name: 'Request a Shared Taxi', exact: true });
     const form = hero.getByRole('form', { name: 'Quick journey request' });
     await expect(cta).toHaveAttribute('href', '#home-quick-request');
-    expect(await cta.evaluate(el => getComputedStyle(el).backgroundColor)).toBe('rgb(32, 27, 23)');
-    expect(await hero.getByRole('heading', { level: 1 }).evaluate(el => getComputedStyle(el).fontFamily)).toContain('Georgia');
+    expect(await cta.evaluate(el => getComputedStyle(el).backgroundColor)).toBe('rgb(212, 236, 49)');
+    expect(await hero.getByRole('heading', { level: 1 }).evaluate(el => getComputedStyle(el).fontFamily === getComputedStyle(document.body).fontFamily)).toBe(true);
 
     await cta.focus();
     await page.keyboard.press('Enter');

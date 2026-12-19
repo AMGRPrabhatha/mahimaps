@@ -1,0 +1,74 @@
+/* The center stays clear; the optical effect lives in the curved, brighter edge. */
+.lens {
+    position: relative;
+    isolation: isolate;
+    border: 1px solid rgb(236 249 255 / .47);
+    background: #253640;
+    box-shadow: 0 9px 30px rgb(3 14 23 / .21), inset 0 1px rgb(255 255 255 / .19), inset 0 -1px rgb(220 247 255 / .17);
+}
+
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+    .lens {
+        background: linear-gradient(178deg, rgb(244 251 255 / .14), transparent 33%, rgb(15 35 46 / .05) 66%, rgb(215 247 255 / .11)), rgb(16 39 52 / .16);
+        -webkit-backdrop-filter: blur(14px) saturate(158%);
+        backdrop-filter: blur(14px) saturate(158%);
+    }
+}
+
+.lens::before,
+.lens::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+}
+
+.lens::before {
+    background: radial-gradient(ellipse 5% 115% at 0% 48%, rgb(238 254 255 / .35), transparent 87%),
+        radial-gradient(ellipse 5.5% 127% at 100% 58%, rgb(181 236 255 / .24), transparent 87%),
+        linear-gradient(173deg, rgb(255 255 255 / .12), transparent 25% 76%, rgb(183 224 245 / .11));
+}
+
+.lens::after {
+    padding: 1px;
+    background: linear-gradient(111deg, rgb(255 255 255 / .32), rgb(232 250 255 / .04) 28%, rgb(221 250 255 / .075) 68%, rgb(255 255 255 / .4));
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+}
+
+/* A common, genuinely clickable CTA paired with the reference's white arrow cap. */
+.arrow {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #fff;
+    color: #192824;
+}
+
+@media (forced-colors: active) {
+    .lens {
+        background: Canvas;
+        border-color: CanvasText;
+        box-shadow: none;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+
+    .lens::before,
+    .lens::after {
+        content: none;
+    }
+
+    .arrow {
+        color: ButtonText;
+        background: ButtonFace;
+        border: 1px solid ButtonText;
+    }
+}

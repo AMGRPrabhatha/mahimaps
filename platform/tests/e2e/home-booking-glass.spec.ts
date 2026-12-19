@@ -35,13 +35,13 @@ test('The Home booking bar floats over the footage while date, dropdown and keyb
         expect(measured.fit && measured.fields, String(width)).toBe(true);
         expect(measured.filter).toContain('blur(14px)');
         expect(measured.footprint, String(width)).toBeGreaterThan(width >= 1024 ? .8 : .12);
-        if (width >= 1101) expect(measured.overshootsVideo).toBe(false);
+        expect(measured.overshootsVideo).toBe(false);
         expect(await date.evaluate(el => getComputedStyle(el).colorScheme)).toBe('dark');
-        expect(await travellers.evaluate(el => getComputedStyle(el).backgroundImage)).toContain('%23fffaf4');
+        expect(await travellers.evaluate(el => getComputedStyle(el).backgroundImage)).toContain("stroke='white'");
         expect(await action.evaluate(el => {
             const css = getComputedStyle(el);
             return [css.backgroundColor, css.color];
-        })).toEqual(['rgb(255, 255, 255)', 'rgb(37, 33, 29)']);
+        })).toEqual(['rgb(212, 236, 49)', 'rgb(30, 49, 39)']);
         if (width <= 390) {
             expect(await date.evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(16);
             expect((await action.boundingBox())!.height).toBeGreaterThanOrEqual(44);
@@ -52,10 +52,10 @@ test('The Home booking bar floats over the footage while date, dropdown and keyb
     expect(await form.getByPlaceholder('Pickup town').evaluate(el => {
         const css = getComputedStyle(el.closest('label')!);
         return [css.outlineStyle, css.outlineWidth, css.outlineColor];
-    })).toEqual(['solid', '2px', 'rgb(255, 245, 232)']);
+    })).toEqual(['solid', '2px', 'rgb(255, 255, 255)']);
 });
 
-test('The unsupported-blur fallback remains opaque with white text and a white action', async ({ page }) => {
+test('The unsupported-blur fallback remains opaque with white text and a lime action', async ({ page }) => {
     await page.goto('/');
     const form = page.getByRole('form', { name: 'Quick journey request' });
     const fallback = await form.evaluate(el => {
@@ -76,6 +76,6 @@ test('The unsupported-blur fallback remains opaque with white text and a white a
         const style = getComputedStyle(el);
         return [removed, style.backdropFilter, style.backgroundColor, getComputedStyle(el.querySelector('input')!).color];
     });
-    expect(fallback).toEqual([true, 'none', 'rgb(59, 53, 47)', 'rgb(255, 250, 244)']);
+    expect(fallback).toEqual([true, 'none', 'rgb(37, 54, 64)', 'rgb(255, 255, 255)']);
     await expect(form.getByRole('button', { name: 'Request a ride' })).toBeVisible();
 });
