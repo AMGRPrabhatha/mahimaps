@@ -83,36 +83,46 @@
     grid-area: playback;
     justify-self: end;
     margin-inline-end: max(0px, calc((100% - 1500px) / 2));
-    display: inline-flex;
-    align-items: center;
-    gap: .42rem;
-    min-height: 38px;
-    padding: .35rem .72rem;
-    border: 1px solid rgb(236 249 255 / .56);
-    border-radius: 999px;
-    background: #253640;
+    /* Keep the fine-pointer row at 38px while providing a 44px hit area. */
+    margin-block: -3px;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
     color: #fff;
-    font-size: .72rem;
-    font-weight: 680;
-    line-height: 1.2;
     cursor: pointer;
 }
 
+.scene :global(.home-video-glyph) {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border: 1px solid rgb(236 249 255 / .48);
+    border-radius: 50%;
+    background: rgb(27 45 56 / .72);
+    pointer-events: none;
+}
+
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    .scene :global(.home-video-toggle) {
-        background: linear-gradient(170deg, rgb(243 251 255 / .14), transparent 53%), rgb(14 37 47 / .43);
-        -webkit-backdrop-filter: blur(8px) saturate(152%);
-        backdrop-filter: blur(8px) saturate(152%);
+    .scene :global(.home-video-glyph) {
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
     }
 }
 
-.scene :global(.home-video-toggle:hover) {
-    background: #314b59;
+.scene :global(.home-video-toggle:hover .home-video-glyph) {
+    background: rgb(27 45 56 / .88);
 }
 
 .scene :global(.home-video-toggle:focus-visible) {
     outline: 2px solid #fff;
     outline-offset: 2px;
+    box-shadow: 0 0 0 2px #253640;
 }
 
 .arrival :global(.quick-request-overlay) {
@@ -357,8 +367,7 @@
         grid-area: auto;
         top: 68px;
         right: clamp(9px, 2.6vw, 17px);
-        margin-inline-end: 0;
-        min-height: 44px;
+        margin: 0;
     }
 
     .copy {
@@ -470,10 +479,20 @@
 }
 
 @media (pointer: coarse) {
-    .scene :global(.home-video-toggle) { min-height: 44px; }
+    .scene :global(.home-video-toggle) { margin-block: 0; }
 }
 
 @media (forced-colors: active) {
+    .scene :global(.home-video-glyph) {
+        background: ButtonFace;
+        border-color: ButtonText;
+        color: ButtonText;
+    }
+
+    .scene :global(.home-video-toggle:focus-visible) {
+        outline-color: Highlight;
+    }
+
     .copy { background: Canvas; padding: .6rem; }
     .copy h1,
     .copy p,

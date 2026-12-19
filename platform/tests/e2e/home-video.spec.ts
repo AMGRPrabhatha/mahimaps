@@ -57,3 +57,32 @@ test('the Home surf footage and its poster are not tinted, even on hover', async
     expect(await form.evaluate(el => getComputedStyle(el).backdropFilter)).toContain('blur(10px)');
     await expect(form.getByRole('button', { name: 'Request a ride' })).toBeVisible();
 });
+
+test('icon-only playback preserves its name, tap target and keyboard operation', async ({ page, isMobile }) => {
+    await page.addInitScript(() => sessionStorage.setItem('mahimaps:shared-taxi-welcome', 'dismissed'));
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: isMobile ? 390 : 1440, height: 900 });
+    await page.goto('/');
+
+    const scene = page.locator('.home-arrival-scene');
+    const player = scene.locator('video');
+    const play = scene.getByRole('button', { name: 'Play hero video', exact: true });
+    await expect(play).toHaveText('');
+    const hit = (await play.boundingBox())!;
+    expect(hit.width).toBeGreaterThanOrEqual(44);
+    expect(hit.height).toBeGreaterThanOrEqual(44);
+    const glyph = (await play.locator('.home-video-glyph').boundingBox())!;
+    expect(glyph.width).toBeLessThan(hit.width);
+    expect(glyph.height).toBeLessThan(hit.height);
+
+    await play.focus();
+    expect(await play.evaluate(el => [getComputedStyle(el).outlineStyle, getComputedStyle(el).outlineWidth]))
+        .toEqual(['solid', '2px']);
+    await page.keyboard.press('Enter');
+    const pause = scene.getByRole('button', { name: 'Pause hero video', exact: true });
+    await expect(pause).toBeFocused();
+    await expect(pause).toHaveText('');
+    await page.keyboard.press('Enter');
+    await expect(play).toBeFocused();
+    expect(await player.evaluate((el: HTMLVideoElement) => el.paused)).toBe(true);
+});
