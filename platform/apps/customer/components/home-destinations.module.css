@@ -1,10 +1,6 @@
-.atlas {
+.section {
     --atlas-ink: #24382e;
     --atlas-muted: #526259;
-    padding: clamp(19px, 3.3vw, 47px);
-    border: 1px solid #e4e5d9;
-    border-radius: clamp(22px, 3vw, 36px);
-    background: linear-gradient(138deg, #f5f7f0, #f8f5ed 70%, #f5eddf);
     color: var(--atlas-ink);
 }
 
@@ -153,10 +149,7 @@
 
 .index {
     min-width: 0;
-    padding: 13px clamp(10px, 1.2vw, 18px) 7px;
-    border: 1px solid #e8e9df;
-    border-radius: 23px;
-    background: #fffffff0;
+    padding-block-start: 3px;
 }
 
 .indexLabel {
@@ -164,7 +157,7 @@
     align-items: center;
     gap: 7px;
     min-height: 26px;
-    margin: 1px 5px 5px;
+    margin: 1px 0 5px;
     color: var(--atlas-muted);
     font-size: .63rem;
     font-weight: 800;
@@ -183,7 +176,7 @@
     align-items: center;
     gap: 12px;
     min-width: 0;
-    padding: 7px 5px;
+    padding: 7px 0;
     border-radius: 11px;
     color: var(--atlas-ink);
 }
@@ -221,7 +214,7 @@
 .row:focus-visible, .all:focus-visible, .feature:focus-visible, .empty a:focus-visible { outline: 3px solid #7b5b32; outline-offset: 3px; }
 .row:focus-visible { outline-offset: -2px; }
 .feature:focus-visible { outline-offset: 3px; }
-.empty { display: flex; align-items: center; gap: 12px 17px; flex-wrap: wrap; padding: 18px; border: 1px solid #e4e6da; border-radius: 16px; background: #fff; }
+.empty { display: flex; align-items: center; gap: 12px 17px; flex-wrap: wrap; padding-block: 10px; }
 .empty > p { flex: 1 1 230px; margin: 0; color: var(--atlas-muted); font-size: .88rem; }
 .empty a { min-height: 44px; display: inline-flex; align-items: center; gap: 7px; font-size: .82rem; font-weight: 750; }
 
@@ -231,7 +224,6 @@
 }
 
 @media (max-width: 760px) {
-    .atlas { padding: clamp(14px, 4.25vw, 25px); }
     .heading { flex-direction: column; align-items: stretch; gap: 8px; }
     .all { align-self: flex-start; padding-block: 5px; }
     .layout { grid-template-columns: minmax(0, 1fr); }
@@ -239,8 +231,7 @@
     .featureCopy h3 { font-size: clamp(2rem, 9vw, 3.65rem); }
     .featureCopy .featureSummary { font-size: .83rem; }
     .featureArrow { width: 41px; height: 41px; right: 13px; bottom: 13px; }
-    .index { border-radius: 17px; padding: 8px 9px 4px; }
-    .row { grid-template-columns: 48px minmax(0, 1fr) 17px; gap: 9px; padding: 6px 3px; }
+    .row { grid-template-columns: 48px minmax(0, 1fr) 17px; gap: 9px; padding: 6px 0; }
     .thumbnail { width: 48px; height: 48px; border-radius: 8px; }
     .placeCopy h3 { font-size: .94rem; }
     .placeCopy p { font-size: .73rem; }

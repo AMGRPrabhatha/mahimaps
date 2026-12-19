@@ -66,3 +66,22 @@ test('Home destination index is static and fully fits mobile and desktop sizes',
         }), String(width)).toBe(true);
     }
 });
+
+test('Home destinations sits on the page gutters, without a background panel or a list card', async ({ page }) => {
+    await page.goto('/#home-destinations');
+    const area = page.locator('#home-destinations');
+    const title = area.getByRole('heading', { name: 'Find your kind of Sri Lanka.', exact: true });
+    const lead = area.getByRole('link', { name: 'Explore Sigiriya', exact: true });
+    const list = area.getByRole('list', { name: 'More Sri Lanka destinations' });
+    for (const width of [320, 390, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        for (const surface of [area, area.locator(':scope > .container'), list.locator('..')]) {
+            expect(await surface.evaluate(node => {
+                const style = getComputedStyle(node);
+                return [style.backgroundColor, style.backgroundImage, style.borderTopWidth, style.borderRadius];
+            }), String(width)).toEqual(['rgba(0, 0, 0, 0)', 'none', '0px', '0px']);
+        }
+        expect((await title.boundingBox())!.x, String(width)).toBeCloseTo((await lead.boundingBox())!.x, 0);
+        expect(await page.locator('body').evaluate(node => getComputedStyle(node).backgroundColor)).toBe('rgb(255, 255, 255)');
+    }
+});
