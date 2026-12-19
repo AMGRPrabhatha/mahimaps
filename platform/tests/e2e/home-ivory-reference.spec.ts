@@ -96,9 +96,18 @@ test('Home uses the same independent compact navigation controls as Shared Taxi'
         await expect(header.getByRole('navigation', { name: 'Main navigation' })).toBeHidden();
         const frame = (await page.locator('.home-arrival-scene').boundingBox())!;
         const controls = (await header.locator('.nav-row').boundingBox())!;
-        expect(frame.y - controls.y - controls.height, String(width)).toBeCloseTo(width <= 740 ? 6 : 17, 0);
         const home = await compactStyle();
-        expect(home, String(width)).toEqual(standard);
+        if (width <= 740) {
+            expect(controls.y - frame.y, String(width)).toBeCloseTo(4, 0);
+            expect(controls.y + controls.height, String(width)).toBeLessThan(frame.y + frame.height);
+            // The vertical placement changes only on Home; the control design and tap sizes are identical.
+            const withoutTop = (control: (string | number)[]) => control.filter((_, index) => index !== 4);
+            expect(home.controls.map(withoutTop), String(width)).toEqual(standard.controls.map(withoutTop));
+        } else {
+            expect(frame.y - controls.y - controls.height, String(width)).toBeCloseTo(17, 0);
+            expect(home.controls, String(width)).toEqual(standard.controls);
+        }
+        expect(home.gap).toEqual(standard.gap);
         expect(home.gap).toEqual(['rgba(0, 0, 0, 0)', 'none', 'none', 'none']);
     }
 });

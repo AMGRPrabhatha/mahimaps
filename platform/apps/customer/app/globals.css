@@ -317,9 +317,13 @@ html{scroll-padding-top:120px}body{background:var(--ivory);background-image:none
  .site-header .nav-actions>.account-link,.site-header .nav-actions>.button,.site-header .nav-actions>.mobile-shared{display:none!important}
 }
 
-/* Tighten the gap above the Home video on phones without moving the floating controls. */
+/* At the Home arrival, the two standard controls float just inside the video. */
 @media(max-width:740px){
- .site-header[data-home-page]{margin-block-end:6px}
+ .site-header[data-home-page]{
+  --floating-top:max(1.1875rem,calc(env(safe-area-inset-top,0px) + .25rem));
+  /* Overlap the compact row plus its visual inset, not the content inside the video. */
+  margin-block-end:-3.125rem
+ }
 }
 
 /* Mobile WebKit zooms focused text controls below 16px. Override decorative
