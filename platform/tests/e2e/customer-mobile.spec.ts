@@ -98,7 +98,7 @@ test('phone menu fits a short screen, supports keyboard and backdrop, and keeps 
     await expect(page.getByLabel('Pickup town or city', { exact: true })).toBeVisible();
 });
 
-test('desktop header and original smaller desktop form type do not change', async ({ page, isMobile }) => {
+test('desktop Home utility and form keep real actions and original smaller desktop input type', async ({ page, isMobile }) => {
     test.skip(isMobile, 'The desktop regression requires a fine-pointer viewport.');
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
@@ -107,8 +107,8 @@ test('desktop header and original smaller desktop form type do not change', asyn
     const taxi = header.getByRole('link', { name: 'Request a taxi', exact: true });
     await expect(taxi).toHaveAttribute('href', '/shared-taxi#request');
     const heroButton = page.locator('.quick-request').getByRole('button', { name: 'Request a ride' });
-    const skin = (el: Element) => { const style = getComputedStyle(el); return [style.backgroundImage, style.color, style.borderRadius]; };
-    expect(await taxi.evaluate(skin)).toEqual(await heroButton.evaluate(skin));
+    expect(await taxi.evaluate(el => getComputedStyle(el).color)).toBe('rgb(42, 35, 30)');
+    expect(await heroButton.evaluate(el => getComputedStyle(el).backgroundColor)).toBe('rgb(32, 27, 23)');
     await expect(header.getByRole('button', { name: 'Open navigation' })).toHaveCount(0);
     expect(await page.getByPlaceholder('Pickup town').evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBeCloseTo(13.92, 1);
     await expectNoPageOverflow(page);

@@ -1,4 +1,5 @@
 .arrival {
+    --hero-ink: #211a15;
     position: relative;
     margin-bottom: clamp(38px, 4.4vw, 62px);
 }
@@ -7,14 +8,14 @@
     position: relative;
     isolation: isolate;
     display: grid;
-    align-items: end;
+    align-items: center;
     justify-items: start;
-    min-height: clamp(430px, 38vw, 530px);
+    min-height: clamp(495px, 44vw, 670px);
     overflow: hidden;
     contain: paint;
-    padding: 72px clamp(34px, 6vw, 84px) clamp(82px, 8.6vw, 124px);
+    padding: 94px clamp(34px, 5.4vw, 78px) clamp(83px, 7.7vw, 112px);
     border-radius: clamp(22px, 2.7vw, 36px);
-    background: #16302b;
+    background: #f7e9dc;
     text-align: left;
 }
 
@@ -41,42 +42,67 @@
     display: none;
 }
 
-/* Keep the right side of the moving image open; only the text side has a strong scrim. */
+/* Warm ivory under copy, transparent at the right so the local surf footage stays visible. */
 .scene::before {
     content: '';
     position: absolute;
     inset: 0;
     z-index: -1;
     background:
-        linear-gradient(90deg, rgb(14 29 27 / .84) 0%, rgb(15 32 30 / .72) 27%, rgb(15 33 31 / .59) 42%, rgb(17 36 33 / .20) 59%, transparent 76%),
-        linear-gradient(0deg, rgb(12 30 28 / .16), transparent 30%);
+        linear-gradient(90deg, #fff4e9 0%, rgb(255 242 230 / .96) 24%, rgb(255 241 228 / .83) 43%, rgb(251 235 220 / .63) 52%, rgb(248 229 213 / .25) 65%, transparent 78%);
     pointer-events: none;
 }
 
 .copy {
-    max-width: min(39rem, 62%);
+    max-width: min(43rem, 63%);
     min-width: 0;
 }
 
 .copy h1 {
     margin: 0;
-    color: #fffdfa;
-    font-size: clamp(2.55rem, 4.9vw, 4.6rem);
-    font-weight: 750;
-    line-height: 1.02;
-    letter-spacing: -.062em;
+    color: var(--hero-ink);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(2.65rem, 5.3vw, 5.05rem);
+    font-weight: 700;
+    line-height: .99;
+    letter-spacing: -.056em;
     text-wrap: balance;
     overflow-wrap: anywhere;
-    text-shadow: 0 3px 20px rgb(9 25 21 / .28);
 }
 
 .copy p {
-    max-width: 33ch;
-    margin: clamp(12px, 1.8vw, 23px) 0 0;
-    color: #fffdfa;
-    font-size: clamp(.92rem, 1.25vw, 1.08rem);
-    line-height: 1.58;
-    text-shadow: 0 2px 13px rgb(9 25 21 / .37);
+    max-width: 40ch;
+    margin: clamp(13px, 1.8vw, 25px) 0 0;
+    color: #403429;
+    font-size: clamp(.93rem, 1.3vw, 1.13rem);
+    line-height: 1.56;
+}
+
+.action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .66rem;
+    min-height: 50px;
+    margin-top: clamp(16px, 2.5vw, 32px);
+    padding: .62rem 1.17rem;
+    border-radius: 999px;
+    background: #201b17;
+    color: #fffdf8;
+    box-shadow: 0 4px 13px rgb(40 24 13 / .16);
+    font-size: clamp(.83rem, 1.12vw, .99rem);
+    font-weight: 760;
+    text-decoration: none;
+}
+
+.action:hover {
+    background: #342a22;
+    color: #fffdf8;
+}
+
+.action:focus-visible {
+    outline: 2px solid #805523;
+    outline-offset: 4px;
 }
 
 .scene :global(.home-video-toggle) {
@@ -89,10 +115,10 @@
     gap: .42rem;
     min-height: 37px;
     padding: .35rem .7rem;
-    border: 1px solid rgb(255 255 255 / .47);
+    border: 1px solid rgb(255 255 255 / .85);
     border-radius: 999px;
-    background: rgb(17 35 30 / .78);
-    color: #fffdfa;
+    background: rgb(255 249 240 / .94);
+    color: #2a221b;
     font-size: .7rem;
     font-weight: 700;
     line-height: 1.2;
@@ -100,27 +126,27 @@
 }
 
 .scene :global(.home-video-toggle:hover) {
-    background: #233b33;
+    background: #fffef9;
 }
 
 .scene :global(.home-video-toggle:focus-visible) {
-    outline: 2px solid #fffdfa;
+    outline: 2px solid #805523;
     outline-offset: 2px;
 }
 
 .arrival :global(.quick-request-overlay) {
     position: relative;
     z-index: 1;
-    width: calc(100% - clamp(18px, 6.4vw, 96px));
-    margin: -38px auto 0;
+    width: calc(100% - clamp(20px, 8.2vw, 112px));
+    margin: -46px auto 0;
 }
 
 .arrival :global(.quick-request) {
     padding: clamp(12px, 1.4vw, 20px);
-    border: 1px solid #e3e8e0;
-    border-radius: clamp(19px, 2.2vw, 28px);
-    background: #fff;
-    box-shadow: 0 18px 42px rgb(35 53 44 / .10), 0 2px 6px rgb(35 53 44 / .05);
+    border: 1px solid #f0e8df;
+    border-radius: clamp(24px, 3.4vw, 44px);
+    background: #fffefc;
+    box-shadow: 0 18px 43px rgb(62 44 27 / .13), 0 2px 8px rgb(62 44 27 / .07);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
 }
@@ -135,28 +161,28 @@
     min-width: 0;
     min-height: 63px;
     padding: .43rem .73rem .15rem;
-    border: 1px solid #d3ded2;
-    border-radius: 13px;
-    background: #f3f6f1;
+    border: 1px solid #e5dbcf;
+    border-radius: 15px;
+    background: #f8f4ed;
 }
 
 .arrival :global(.quick-request) label:focus-within {
     outline: 2px solid var(--focus);
     outline-offset: 1px;
-    background: #fbfcfa;
+    background: #fffdf8;
 }
 
 .arrival :global(.quick-request) label > span {
     gap: 6px;
     margin: 0;
-    color: #465748;
+    color: #564638;
     font-size: .7rem;
     line-height: 1.18;
 }
 
 .arrival :global(.quick-request) label > span svg {
     flex: none;
-    color: #546a56;
+    color: #695646;
 }
 
 .arrival :global(.quick-request) input,
@@ -169,12 +195,12 @@
     border-radius: 0;
     background: transparent;
     box-shadow: none;
-    color: var(--text);
+    color: #2b231c;
     font-size: .87rem;
 }
 
 .arrival :global(.quick-request) input::placeholder {
-    color: #5d6b5c;
+    color: #6e6053;
     opacity: 1;
 }
 
@@ -187,23 +213,48 @@
     min-height: 48px;
     margin: 0;
     padding: .68rem 1rem;
-    font-size: .8rem;
+    font-size: .83rem;
     white-space: nowrap;
     justify-content: center;
+    border: 1px solid #201b17;
+    border-radius: 999px;
+    background: #201b17;
+    color: #fffdf8;
+    box-shadow: 0 3px 12px rgb(34 23 14 / .12);
+}
+
+.arrival :global(.quick-request) form > :global(.button:hover) {
+    background: #342a22;
+    color: #fffdf8;
+}
+
+.arrival :global(.quick-request) form {
+    scroll-margin-top: 104px;
 }
 
 .arrival :global(.quick-disclaimer) {
     margin: .65rem .15rem 0;
-    color: #536254;
+    color: #655750;
     font-size: .69rem;
     line-height: 1.44;
+}
+
+@media (min-width: 1101px) {
+    .scene {
+        margin-top: 15px;
+        padding-top: 112px;
+    }
+
+    .scene :global(.home-video-toggle) {
+        top: auto;
+        bottom: 67px;
+    }
 }
 
 @media (max-width: 1040px) and (min-width: 741px) {
     .scene::before {
         background:
-            linear-gradient(90deg, rgb(14 29 27 / .87), rgb(15 32 30 / .72) 42%, rgb(16 34 31 / .42) 65%, transparent 89%),
-            linear-gradient(0deg, rgb(12 30 28 / .16), transparent 30%);
+            linear-gradient(90deg, #fff3e8, rgb(255 242 230 / .95) 30%, rgb(255 240 227 / .80) 55%, rgb(249 230 214 / .39) 72%, transparent 93%);
     }
 }
 
@@ -220,12 +271,13 @@
 
 @media (max-width: 740px) {
     .scene {
-        min-height: clamp(338px, 88vw, 420px);
-        padding: 65px clamp(19px, 5vw, 32px) 59px;
+        min-height: clamp(386px, 105vw, 500px);
+        align-items: end;
+        padding: 81px clamp(19px, 5vw, 32px) 56px;
     }
 
     .scene::before {
-        background: linear-gradient(0deg, rgb(13 27 24 / .91) 3%, rgb(15 32 29 / .79) 29%, rgb(16 35 31 / .57) 47%, rgb(19 39 35 / .14) 68%, transparent 87%);
+        background: linear-gradient(0deg, #fff4e9 3%, rgb(255 244 233 / .97) 32%, rgb(255 242 229 / .86) 49%, rgb(250 234 217 / .30) 69%, transparent 90%);
     }
 
     .scene > img {
@@ -241,7 +293,7 @@
     }
 
     .copy h1 {
-        font-size: clamp(1.95rem, 9vw, 3.1rem);
+        font-size: clamp(2.05rem, 9vw, 3.25rem);
     }
 
     .copy p {
@@ -250,9 +302,14 @@
         line-height: 1.55;
     }
 
+    .action {
+        min-height: 44px;
+        margin-top: 17px;
+    }
+
     .arrival :global(.quick-request-overlay) {
-        width: calc(100% - 14px);
-        margin-top: -24px;
+        width: calc(100% - 12px);
+        margin-top: -26px;
     }
 
     .arrival :global(.quick-request) {
@@ -285,6 +342,10 @@
 }
 
 @media (max-width: 360px) {
+    .copy h1 {
+        font-size: clamp(1.67rem, 8.5vw, 2rem);
+    }
+
     .arrival :global(.quick-request-overlay) {
         width: calc(100% - 8px);
     }

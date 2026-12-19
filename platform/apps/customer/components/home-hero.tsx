@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import { ArrowUpRight } from 'lucide-react';
 import { HeroVideo } from './hero-video';
 import { QuickRequest } from './quick-request';
 import styles from './home-hero.module.css';
@@ -14,6 +15,7 @@ export function HomeHero({ title, description, image }: { title: string; descrip
                         ? <>{'Share the Ride. '}<br/>Explore Sri Lanka.</>
                         : title}</h1>
                     <p>{description}</p>
+                    <a className={styles.action} href="#home-quick-request">Request a Shared Taxi <ArrowUpRight size={17} aria-hidden="true"/></a>
                 </div>
             </div>
             <QuickRequest compact/>

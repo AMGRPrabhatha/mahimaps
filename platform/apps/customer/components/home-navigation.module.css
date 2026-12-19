@@ -1,0 +1,181 @@
+/* Only the homepage overlays the scene; the mobile drawer and other routes keep their own styling. */
+@media (min-width: 1101px) {
+    .home:global(.site-header),
+    .home:global(.site-header.is-scrolled) {
+        --home-header-layer: 108px;
+        --utility-glass: #fffaf3;
+        z-index: 50;
+        min-height: var(--home-header-layer);
+        margin: 0 auto calc(-1 * var(--home-header-layer));
+        border: 0;
+        background: none;
+        box-shadow: none;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        pointer-events: none;
+    }
+
+    .home:global(.site-header) :global(.nav-row),
+    .home:global(.site-header.is-scrolled) :global(.nav-row) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        align-items: center;
+        gap: clamp(12px, 2vw, 28px);
+        min-height: var(--home-header-layer);
+        max-width: 1400px;
+        padding: 14px clamp(58px, 5.4vw, 80px);
+        border: 0;
+        background: none;
+        box-shadow: none;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        pointer-events: none;
+    }
+
+    .home :global(.brand) {
+        display: inline-flex;
+        pointer-events: auto;
+        align-items: center;
+        justify-self: start;
+        justify-content: center;
+        min-height: 46px;
+        padding: .1rem .45rem;
+        border: 1px solid transparent;
+        border-radius: 999px;
+    }
+
+    .home:global(.site-header) :global(.brand) img {
+        width: clamp(84px, 7vw, 104px);
+        height: 45px;
+        object-fit: contain;
+        mix-blend-mode: multiply;
+    }
+
+    .home:global(.is-scrolled) :global(.brand) {
+        border-color: rgb(255 255 255 / .91);
+        background: rgb(255 250 243 / .97);
+        box-shadow: 0 3px 14px rgb(48 38 25 / .10);
+    }
+
+    .home:global(.site-header) :global(.nav-links) {
+        display: flex;
+        align-items: center;
+        justify-self: center;
+        justify-content: center;
+        pointer-events: auto;
+        gap: clamp(1px, .3vw, 4px);
+        padding: .23rem .29rem;
+        border: 1px solid rgb(255 255 255 / .87);
+        border-radius: 999px;
+        background: var(--utility-glass);
+        box-shadow: 0 5px 20px rgb(51 40 28 / .13), inset 0 1px 0 rgb(255 255 255 / .79);
+        color: #2b251d;
+        font-size: clamp(.72rem, .99vw, .86rem);
+        font-weight: 725;
+    }
+
+    .home:global(.site-header) :global(.nav-links) > a {
+        min-height: 40px;
+        padding: .25rem clamp(6px, .75vw, 11px);
+        border-radius: 999px;
+        color: #312820;
+        font-weight: 725;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .home:global(.site-header) :global(.nav-links) > a:hover {
+        background: #f0e7db;
+        color: #211915;
+    }
+
+    .home:global(.site-header) :global(.nav-links) > a[aria-current='page'] {
+        background: #201b17;
+        color: #fffdf8;
+    }
+
+    .home:global(.site-header) :global(.nav-links) > a[aria-current='page']::after {
+        content: none;
+    }
+
+    .home:global(.site-header) :global(.nav-actions) {
+        justify-self: end;
+        display: flex;
+        align-items: center;
+        gap: clamp(6px, .7vw, 10px);
+        margin-left: 0;
+        pointer-events: none;
+    }
+
+    .home:global(.site-header) :global(.nav-actions) > :global(.account-link),
+    .home:global(.site-header) :global(.nav-actions) > :global(.button) {
+        display: inline-flex;
+        pointer-events: auto;
+        align-items: center;
+        justify-content: center;
+        gap: .47rem;
+        min-height: 44px;
+        min-width: 44px;
+        padding: .56rem .72rem;
+        border: 1px solid rgb(255 255 255 / .86);
+        border-radius: 999px;
+        background: var(--utility-glass);
+        box-shadow: 0 4px 17px rgb(51 40 28 / .13), inset 0 1px 0 rgb(255 255 255 / .77);
+        color: #2a231e;
+        font-size: .78rem;
+        font-weight: 760;
+        line-height: 1.2;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .home:global(.site-header) :global(.nav-actions) > :is(:global(.account-link), :global(.button)):hover {
+        background: #fffdf8;
+        color: #201b17;
+    }
+
+    .home :global(.account-link) span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    .home:global(.site-header) a:focus-visible {
+        outline: 2px solid #724e27;
+        outline-offset: 2px;
+    }
+
+    @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+        .home:global(.site-header) {
+            --utility-glass: rgb(255 248 237 / .91);
+        }
+
+        .home:global(.site-header.is-scrolled) {
+            --utility-glass: rgb(255 250 243 / .97);
+        }
+
+        .home:global(.site-header) :global(.nav-links),
+        .home:global(.site-header) :global(.nav-actions) > :is(:global(.account-link), :global(.button)) {
+            -webkit-backdrop-filter: blur(15px) saturate(145%);
+            backdrop-filter: blur(15px) saturate(145%);
+        }
+    }
+}
+
+@media (min-width: 1101px) and (max-width: 1250px) {
+    .home :global(.nav-actions) > :global(.button) span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+}
