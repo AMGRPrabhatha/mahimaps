@@ -46,11 +46,6 @@
 .journeyIndex {
     max-width: 66rem;
     margin-inline: auto;
-    border-top: 1px solid #d9dfd6;
-}
-
-.journeyIndex li {
-    border-bottom: 1px solid #d9dfd6;
 }
 
 .journeyIndex a {
@@ -124,7 +119,6 @@
 
 .process {
     background: #fff;
-    border-block: 1px solid #e4eae2;
 }
 
 .processGrid {
@@ -171,15 +165,6 @@
     padding-bottom: 0;
 }
 
-.timeline > li:not(:last-child)::before {
-    content: '';
-    position: absolute;
-    top: 2.6rem;
-    left: 1.28rem;
-    bottom: 0;
-    border-left: 1px solid #a8bca7;
-}
-
 .marker {
     position: relative;
     display: grid;
@@ -215,7 +200,6 @@
 }
 
 .quotes figure {
-    border-top: 2px solid #c2cbbf;
     margin: 0;
     padding: 1.2rem 0 0;
 }
@@ -235,7 +219,6 @@
 .contact {
     display: grid;
     grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
-    border: 1px solid #dddcd2;
     border-radius: clamp(16px, 2.3vw, 30px);
     overflow: hidden;
 }
@@ -307,13 +290,8 @@
     margin-inline: auto;
 }
 
-.faqIndex :global(.faq) {
-    border-top: 1px solid #d8e0d8;
-}
-
 .faqIndex :global(.faq) details {
     border: 0;
-    border-bottom: 1px solid #d8e0d8;
     background: transparent;
     box-shadow: none;
     border-radius: 0;
@@ -325,6 +303,10 @@
     color: #2c392a;
     font-size: clamp(.92rem, 1.7vw, 1.04rem);
     cursor: pointer;
+}
+
+.faqIndex :global(.faq) summary:hover {
+    color: #5d4427;
 }
 
 .faqIndex :global(.faq) summary:focus-visible {

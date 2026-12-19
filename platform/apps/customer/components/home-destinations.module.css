@@ -168,7 +168,7 @@
 .indexLabel > span { flex: none; width: 6px; height: 6px; border-radius: 50%; background: #b5803a; }
 
 .places { min-width: 0; list-style: none; margin: 0; padding: 0; }
-.places > li + li { border-top: 1px solid #e6eae1; }
+
 
 .row {
     display: grid;

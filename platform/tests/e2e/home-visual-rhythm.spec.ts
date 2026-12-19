@@ -76,3 +76,45 @@ test('Process, contact and FAQ keep their actions with no horizontal layout brea
     await expect(page).toHaveURL(/\/shared-taxi#request$/);
     await expect(page.locator('#request')).toBeVisible();
 });
+
+test('Home photo covers remain unboxed, filters reset, and decorative rules stay absent', async ({ page }) => {
+    await page.goto('/#home-tour-index');
+    const tours = page.locator('#home-tour-index');
+    const toolbar = tours.getByRole('group', { name: 'Tour filters' });
+    const search = toolbar.getByRole('searchbox', { name: 'Find your next journey' });
+    const category = toolbar.getByRole('combobox', { name: 'Tour category' });
+    const list = tours.getByRole('list', { name: 'Tours to explore' });
+    await expect(list.getByRole('listitem')).toHaveCount(3);
+    await expect(list.getByRole('link', { name: 'Sigiriya & Dambulla' })).toHaveAttribute('href', '/tours/sigiriya-dambulla');
+    await expect(list.getByRole('link', { name: 'Kandy Highlands' })).toHaveAttribute('href', '/tours/kandy-highlands');
+    await expect(list.getByRole('link', { name: 'Ella Scenic Journey' })).toHaveAttribute('href', '/tours/ella-scenic-ride');
+    const first = list.getByRole('link').first();
+    await first.focus();
+    await expect(first).toBeFocused();
+    for (const width of [320, 390, 760, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        expect(await first.evaluate(el => [getComputedStyle(el).backgroundColor, getComputedStyle(el).outlineWidth])).toEqual(['rgba(0, 0, 0, 0)', '3px']);
+        expect(await toolbar.evaluate(el => [getComputedStyle(el).borderTopWidth, getComputedStyle(el).borderBottomWidth])).toEqual(['0px', '0px']);
+        expect(await search.evaluate(input => [getComputedStyle(input).borderTopWidth, getComputedStyle(input).fontSize])).toEqual(['1px', '16px']);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), String(width)).toBe(true);
+    }
+    const homeLineCheck = await page.evaluate(() => {
+        const rows = ['#home-journey-process', '#shared-taxi-intro ol', '#shared-taxi-intro ol li', '#home-faq details'];
+        const clear = rows.every(selector => {
+            const el = document.querySelector(selector)!;
+            const css = getComputedStyle(el);
+            return css.borderTopWidth === '0px' && css.borderBottomWidth === '0px';
+        });
+        return clear && getComputedStyle(document.querySelector('#home-journey-process ol li')!, '::before').content === 'none';
+    });
+    expect(homeLineCheck).toBe(true);
+    await category.selectOption('Hill Country');
+    await search.fill('nothing matches this query');
+    await expect(toolbar.getByRole('status')).toHaveText('0 journeys to explore');
+    await tours.getByRole('button', { name: 'Clear filters' }).click();
+    await expect(search).toBeFocused();
+    await expect(search).toHaveValue('');
+    await expect(category).toHaveValue('');
+    await expect(toolbar.getByRole('status')).toHaveText('12 journeys to explore');
+    await expect(list.getByRole('listitem')).toHaveCount(3);
+});
