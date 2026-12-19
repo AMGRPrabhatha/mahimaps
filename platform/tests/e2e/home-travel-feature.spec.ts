@@ -5,7 +5,7 @@ test.beforeEach(async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
 });
 
-test('Home keeps its original inspiration and booking form and presents one colorful travel feature', async ({ page }) => {
+test('Home keeps the original inspiration and booking form alongside the two travel features', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('#home-arrival-title')).toBeVisible();
     await expect(page.getByPlaceholder('Pickup town')).toBeVisible();
@@ -16,35 +16,51 @@ test('Home keeps its original inspiration and booking form and presents one colo
     }
     const feature = page.locator('#why-travel-with-us');
     await expect(feature.getByRole('heading', { name: 'A local touch makes all the difference.', level: 2 })).toBeVisible();
-    await expect(feature.getByRole('listitem')).toHaveCount(3);
+    await expect(feature.getByRole('heading', { level: 3 })).toHaveCount(2);
     await expect(feature.locator('img')).toHaveCount(0);
     await expect(page.locator('main .service-grid')).toHaveCount(0);
     await expect(page.locator('main .why-heading')).toHaveCount(0);
     await expect(page.getByRole('heading', { name: 'Together for the journey. Individual by design.' })).toBeVisible();
-    const link = feature.getByRole('link', { name: 'How we arrange it' });
-    await expect(feature.getByRole('link')).toHaveCount(1);
-    await expect(link).toHaveAttribute('href', '/how-it-works');
-    await link.focus();
+    const plan = feature.getByRole('link', { name: 'How we arrange it' });
+    const shared = feature.getByRole('link', { name: 'Explore Shared Taxi' });
+    await expect(feature.getByRole('link')).toHaveCount(2);
+    await expect(plan).toHaveAttribute('href', '/how-it-works');
+    await expect(shared).toHaveAttribute('href', '/shared-taxi');
+    await plan.focus();
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(/\/how-it-works$/);
     await expect(page.locator('main h1')).toBeVisible();
     await expect(page.locator('#why-travel-with-us')).toHaveCount(0);
+    await page.goto('/#why-travel-with-us');
+    await shared.click();
+    await expect(page).toHaveURL(/\/shared-taxi$/);
 });
 
-test('Editorial board, list and CTA fit compact and wide viewports', async ({ page }) => {
+test('Why travel is two sibling color blocks with a freestanding heading and mobile stacking', async ({ page }) => {
     await page.goto('/#why-travel-with-us');
     const feature = page.locator('#why-travel-with-us');
-    for (const width of [320, 390, 768, 1024, 1440]) {
+    const planning = feature.getByRole('link', { name: 'How we arrange it' });
+    const shared = feature.getByRole('link', { name: 'Explore Shared Taxi' });
+    const heading = feature.getByRole('heading', { level: 2 });
+    expect(await planning.evaluate(node => getComputedStyle(node).backgroundImage)).toContain('rgb(213, 228, 250)');
+    expect(await shared.evaluate(node => getComputedStyle(node).backgroundColor)).toBe('rgb(231, 255, 46)');
+    expect(await planning.evaluate(node => {
+        const parent = getComputedStyle(node.parentElement!);
+        return [parent.backgroundColor, parent.backgroundImage];
+    })).toEqual(['rgba(0, 0, 0, 0)', 'none']);
+    for (const width of [320, 390, 760, 1024, 1440]) {
         await page.setViewportSize({ width, height: 900 });
-        expect(await feature.evaluate(section => {
-            const bounds = section.getBoundingClientRect();
-            const content = [...section.querySelectorAll('h2,li,a')];
-            return content.every(el => {
-                const rect = el.getBoundingClientRect();
-                return rect.left >= bounds.left && rect.right <= bounds.right + 1 && rect.width > 0;
-            }) && document.documentElement.scrollWidth <= innerWidth + 1;
-        }), String(width)).toBe(true);
-        const link = feature.getByRole('link', { name: 'How we arrange it' });
-        expect((await link.boundingBox())?.height, String(width)).toBeGreaterThanOrEqual(44);
+        const left = (await planning.boundingBox())!, right = (await shared.boundingBox())!;
+        const top = (await heading.boundingBox())!;
+        expect(top.y + top.height, String(width)).toBeLessThan(left.y);
+        if (width <= 760) {
+            expect(right.y, String(width)).toBeGreaterThan(left.y + left.height);
+            expect(left.width, String(width)).toBeCloseTo(right.width, 0);
+        } else {
+            expect(right.x, String(width)).toBeGreaterThan(left.x + left.width);
+            expect(left.y, String(width)).toBeCloseTo(right.y, 0);
+            expect(left.width / (left.width + right.width), String(width)).toBeCloseTo(.655, 2);
+        }
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), String(width)).toBe(true);
     }
 });
