@@ -1,14 +1,16 @@
 import Image from 'next/image';
 import { HeroVideo } from './hero-video';
+import { defaultHomeHeroPoster, resolveHomeHeroPoster } from './home-hero-media';
 import { QuickRequest } from './quick-request';
 import styles from './home-hero.module.css';
 
 export function HomeHero({ title, description, image }: { title: string; description: string; image: string }) {
+    const poster = resolveHomeHeroPoster(image);
     return (
         <section className={'home-arrival ' + styles.arrival} aria-labelledby="home-arrival-title">
             <div className={'home-arrival-scene ' + styles.scene}>
-                <Image src={image} alt="Surfing at sunset on the Sri Lankan coast" fill priority sizes="(max-width: 740px) 96vw, 92vw"/>
-                <HeroVideo poster={image}/>
+                <Image src={poster} alt={poster === defaultHomeHeroPoster ? "Palm trees beside the ocean" : ""} fill priority sizes="(max-width: 740px) 96vw, 92vw"/>
+                <HeroVideo poster={poster}/>
                 <div className={styles.copy}>
                     <h1 id="home-arrival-title">{title === 'Share the Ride. Explore Sri Lanka.'
                         ? <>{'Share the Ride. '}<br/>Explore Sri Lanka.</>

@@ -30,8 +30,8 @@ test('the Home surf footage and its poster are not tinted, even on hover', async
     const film = scene.locator('video');
     const poster = scene.locator('img');
     await poster.evaluate((image: HTMLImageElement) => image.decode());
-    await expect(film).toHaveAttribute('poster', '/assets/images/surfing-sunset.jpg');
-    await expect(film.locator('source')).toHaveAttribute('src', '/assets/videos/home-hero.mp4?v=4782485');
+    await expect(film).toHaveAttribute('poster', '/assets/images/home-hero-waves-shore.webp');
+    await expect(film.locator('source')).toHaveAttribute('src', '/assets/videos/home-hero-waves-shore.mp4');
 
     const untreated = async () => scene.evaluate(el => {
         const filters = [el, el.querySelector('video')!, el.querySelector('img')!].map(node => {

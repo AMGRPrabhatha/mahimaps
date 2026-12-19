@@ -22,8 +22,8 @@ test('The surf frame centers the headline and keeps the playback control separat
     const movie = scene.locator('video');
     const toggle = scene.getByRole('button', { name: 'Play hero video' });
     await expect(title).toHaveText('Share the Ride. Explore Sri Lanka.');
-    await expect(movie).toHaveAttribute('poster', '/assets/images/surfing-sunset.jpg');
-    await expect(movie.locator('source')).toHaveAttribute('src', '/assets/videos/home-hero.mp4?v=4782485');
+    await expect(movie).toHaveAttribute('poster', '/assets/images/home-hero-waves-shore.webp');
+    await expect(movie.locator('source')).toHaveAttribute('src', '/assets/videos/home-hero-waves-shore.mp4');
     await picture.evaluate(async (image: HTMLImageElement) => { await image.decode(); });
     for (const width of [320, 390, 760, 1024, 1440]) {
         await page.setViewportSize({ width, height: 920 });
