@@ -44,7 +44,7 @@ test('The surf frame centers the headline and keeps the playback control separat
                     && (innerWidth >= 741 ? control.top >= copy.bottom : control.bottom <= copy.top),
                 visiblePauseBounds: control.top >= frame.top && control.bottom <= bar.top
                     && control.left >= frame.left + frame.width * .5 && control.right < frame.right,
-                clearWhiteFields: fields.every(field => getComputedStyle(field).borderTopWidth === '0px' && getComputedStyle(field.querySelector('span')!).color === 'rgb(255, 255, 255)'),
+                clearWhiteFields: fields.every(field => getComputedStyle(field).borderTopWidth === '0px' && getComputedStyle(field.querySelector('span')!).color === 'rgb(242, 245, 243)'),
                 singleRow: Math.abs(button.top + button.height / 2 - (fields[0].getBoundingClientRect().top + fields[0].getBoundingClientRect().height / 2)) < 1,
                 dateWidth: fields[2].querySelector('input')!.getBoundingClientRect().width,
             };

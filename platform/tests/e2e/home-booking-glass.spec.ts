@@ -5,7 +5,7 @@ test.beforeEach(async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
 });
 
-test('The Home booking bar floats over the footage while date, dropdown and keyboard focus remain clear', async ({ page }) => {
+test('The compact booking bar uses one quiet glass surface, with all four fields and the white action', async ({ page }) => {
     await page.goto('/');
     const form = page.getByRole('form', { name: 'Quick journey request' });
     const action = form.getByRole('button', { name: 'Request a ride' });
@@ -26,25 +26,34 @@ test('The Home booking bar floats over the footage while date, dropdown and keyb
                 contained: bar.top > frame.top && bar.bottom < frame.bottom && bar.left > frame.left && bar.right < frame.right,
                 fieldsStartAligned: getComputedStyle(el.querySelector('label')!).textAlign === 'start',
                 opacity: style.backgroundColor,
+                oneEdge: style.borderTopWidth === '1px' && style.borderTopColor === 'rgba(233, 244, 239, 0.24)'
+                    && getComputedStyle(el, '::before').content === 'none'
+                    && getComputedStyle(el, '::after').content === 'none',
+                narrow: bar.width / frame.width < .76,
+                actionFits: el.querySelector('button')!.getBoundingClientRect().width < 156,
                 overshootsVideo: video.bottom > bar.top,
                 filter: style.backdropFilter,
                 fields: [...el.querySelectorAll('label')].every(field => {
                     const css = getComputedStyle(field);
-                    return css.borderRightWidth === '0px' && field.getBoundingClientRect().height >= 44;
+                    return css.borderRightWidth === '0px' && css.backgroundColor === 'rgba(0, 0, 0, 0)'
+                        && field.getBoundingClientRect().height >= 44;
                 }),
             };
         });
         expect(measured.fit && measured.fields, String(width)).toBe(true);
-        expect(measured.filter).toContain('blur(14px)');
+        expect(measured.filter).toContain('blur(10px)');
         expect(measured.contained && measured.fieldsStartAligned, String(width)).toBe(true);
-        expect(measured.opacity).toBe('rgba(16, 39, 52, 0.16)');
+        expect(measured.opacity).toBe('rgba(17, 25, 23, 0.37)');
+        expect(measured.oneEdge && measured.actionFits, String(width)).toBe(true);
+        if (width === 1440) expect(measured.narrow).toBe(true);
         expect(measured.overshootsVideo).toBe(false);
         expect(await date.evaluate(el => getComputedStyle(el).colorScheme)).toBe('dark');
         expect(await travellers.evaluate(el => getComputedStyle(el).backgroundImage)).toContain("stroke='white'");
         expect(await action.evaluate(el => {
             const css = getComputedStyle(el);
             return [css.backgroundColor, css.color];
-        })).toEqual(['rgb(212, 236, 49)', 'rgb(30, 49, 39)']);
+        })).toEqual(['rgb(255, 255, 255)', 'rgb(31, 41, 35)']);
+        await expect(action.locator('svg')).toHaveCount(0);
         if (width <= 390) {
             expect(await date.evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(16);
             expect((await action.boundingBox())!.height).toBeGreaterThanOrEqual(44);
@@ -58,7 +67,7 @@ test('The Home booking bar floats over the footage while date, dropdown and keyb
     })).toEqual(['solid', '2px', 'rgb(255, 255, 255)']);
 });
 
-test('The unsupported-blur fallback remains opaque with white text and a lime action', async ({ page }) => {
+test('The unsupported-blur fallback stays readable without the backdrop effect', async ({ page }) => {
     await page.goto('/');
     const form = page.getByRole('form', { name: 'Quick journey request' });
     const fallback = await form.evaluate(el => {
@@ -79,6 +88,6 @@ test('The unsupported-blur fallback remains opaque with white text and a lime ac
         const style = getComputedStyle(el);
         return [removed, style.backdropFilter, style.backgroundColor, getComputedStyle(el.querySelector('input')!).color];
     });
-    expect(fallback).toEqual([true, 'none', 'rgb(37, 54, 64)', 'rgb(255, 255, 255)']);
+    expect(fallback).toEqual([true, 'none', 'rgb(37, 45, 44)', 'rgb(255, 255, 255)']);
     await expect(form.getByRole('button', { name: 'Request a ride' })).toBeVisible();
 });
