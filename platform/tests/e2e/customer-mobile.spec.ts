@@ -107,7 +107,7 @@ test('desktop Home utility and form keep real actions and original smaller deskt
     const taxi = header.getByRole('link', { name: 'Request a taxi', exact: true });
     await expect(taxi).toHaveAttribute('href', '/shared-taxi#request');
     const heroButton = page.locator('.quick-request').getByRole('button', { name: 'Request a ride' });
-    expect(await taxi.evaluate(el => getComputedStyle(el).color)).toBe('rgb(31, 50, 40)');
+    expect(await taxi.evaluate(el => getComputedStyle(el).backgroundImage)).toContain('gradient');
     expect(await heroButton.evaluate(el => getComputedStyle(el).backgroundColor)).toBe('rgb(255, 255, 255)');
     await expect(header.getByRole('button', { name: 'Open navigation' })).toHaveCount(0);
     expect(await page.getByPlaceholder('Pickup town').evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBeCloseTo(13.92, 1);
@@ -135,9 +135,9 @@ test('compact navigation stays two independently sized glass controls before and
     const initial = [(await logo.boundingBox())!, (await menuButton.boundingBox())!];
     for (const bounds of initial) expect(bounds.height).toBeGreaterThanOrEqual(44);
     const frame = (await page.locator('.home-arrival-scene').boundingBox())!;
-    expect(initial[0].x - frame.x).toBeCloseTo(isMobile ? 8 : 12, 0);
-    expect(frame.x + frame.width - initial[1].x - initial[1].width).toBeCloseTo(isMobile ? 8 : 12, 0);
-    expect(initial[0].y).toBeGreaterThan(frame.y);
+    expect(initial[0].x).toBeCloseTo(16, 0);
+    expect((isMobile ? 437 : 874) - initial[1].x - initial[1].width).toBeCloseTo(16, 0);
+    expect(frame.y).toBeGreaterThan(initial[0].y + initial[0].height);
     await noPaint(header);
     await noPaint(row);
 

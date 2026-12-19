@@ -5,76 +5,100 @@ test.beforeEach(async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
 });
 
-test('The inset Home frame uses the same desktop lens, real links and a separate other-page header', async ({ page, isMobile }) => {
-    test.skip(isMobile, 'Desktop glass composition has its own breakpoint.');
-    await page.goto('/');
+test('Home reuses the standard white Shared Taxi header above the same rounded hero', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'The site uses its separate standard compact controls at mobile widths.');
     const header = page.getByRole('banner');
     const nav = header.getByRole('navigation', { name: 'Main navigation' });
+    const appearance = () => header.evaluate(el => {
+        const row = el.querySelector('.nav-row')!;
+        const logo = row.querySelector('.brand img')!;
+        const account = row.querySelector('.account-link')!;
+        const action = row.querySelector('.nav-actions > .button')!;
+        const sample = (node: Element) => {
+            const style = getComputedStyle(node);
+            const box = node.getBoundingClientRect();
+            return [style.backgroundColor, style.backgroundImage, style.backdropFilter,
+                style.borderBottomColor, style.borderBottomWidth, style.filter, style.color, box.x, box.y, box.width, box.height];
+        };
+        return { header: sample(el), row: sample(row), logo: sample(logo), account: sample(account), action: sample(action) };
+    });
 
     for (const width of [1101, 1240, 1280, 1440]) {
         await page.setViewportSize({ width, height: 960 });
+        await page.goto('/shared-taxi');
+        await page.evaluate(() => document.fonts.ready);
+        const standard = await appearance();
+        await page.goto('/');
+        await page.evaluate(() => document.fonts.ready);
+        expect(await appearance(), String(width)).toEqual(standard);
         const geometry = await header.evaluate(el => {
             const scene = document.querySelector('.home-arrival-scene')!;
             const frame = scene.getBoundingClientRect();
+            const border = el.getBoundingClientRect();
+            const styles = getComputedStyle(el);
             const radius = parseFloat(getComputedStyle(scene).borderRadius);
-            const row = el.querySelector('.nav-row')!;
-            const lens = row.getBoundingClientRect();
-            const actions = el.querySelector('.nav-actions')!;
-            const list = el.querySelector('.nav-links')!;
-            const brand = el.querySelector('.brand')!;
             return {
-                cinematicScene: Math.abs(frame.width / innerWidth - .916667) < .001 && frame.top >= 10
+                cinematicScene: Math.abs(frame.width / innerWidth - .916667) < .001
                     && frame.height >= 450 && frame.height <= 525 && radius >= 24,
-                glassOverFootage: lens.left > frame.left && lens.right < frame.right
-                    && lens.top > frame.top && lens.bottom < frame.bottom,
-                center: Math.abs(lens.x + lens.width / 2 - innerWidth / 2) <= 2,
-                oneLens: getComputedStyle(row).backdropFilter.includes('blur')
-                    && getComputedStyle(brand).backdropFilter === 'none' && getComputedStyle(actions).backdropFilter === 'none',
-                allFit: brand.getBoundingClientRect().right < list.getBoundingClientRect().left
-                    && actions.getBoundingClientRect().left > list.getBoundingClientRect().right
-                    && document.documentElement.scrollWidth <= innerWidth + 1,
+                aboveFootage: frame.top - border.bottom >= 20,
+                standardWhite: styles.backgroundColor === 'rgba(255, 255, 255, 0.95)' && styles.borderBottomWidth === '1px'
+                    && border.left === 0 && border.right >= innerWidth - 1,
+                fits: document.documentElement.scrollWidth <= innerWidth + 1,
             };
         });
-        expect(geometry, String(width)).toEqual({ cinematicScene: true, glassOverFootage: true, center: true, oneLens: true, allFit: true });
+        expect(geometry, String(width)).toEqual({ cinematicScene: true, aboveFootage: true, standardWhite: true, fits: true });
     }
 
     await expect(nav.getByRole('link')).toHaveCount(9);
-    await expect(nav.getByRole('link', { name: 'Home', exact: true })).toHaveAttribute('aria-current', 'page');
-    expect(await nav.getByRole('link', { name: 'Home', exact: true }).evaluate(el => getComputedStyle(el).color)).toBe('rgb(255, 255, 255)');
-    await expect(header.getByRole('link', { name: 'My account', exact: true })).toHaveAttribute('href', '/login');
-    await expect(header.getByRole('link', { name: 'Request a taxi', exact: true })).toHaveAttribute('href', '/shared-taxi#request');
+    const home = nav.getByRole('link', { name: 'Home', exact: true });
+    await expect(home).toHaveAttribute('aria-current', 'page');
+    expect(await home.evaluate(el => {
+        const css = getComputedStyle(el, '::after');
+        return [getComputedStyle(el).color, css.height, css.backgroundColor];
+    })).toEqual(['rgb(37, 43, 37)', '2px', 'rgb(48, 56, 47)']);
+    await expect(nav.locator('[aria-current="page"]')).toHaveCount(1);
+    const account = header.getByRole('link', { name: 'My account', exact: true });
+    await expect(account).toHaveAttribute('href', '/login');
+    await expect(account.getByText('My account', { exact: true })).toBeVisible();
+    const request = header.getByRole('link', { name: 'Request a taxi', exact: true });
+    await expect(request).toHaveAttribute('href', '/shared-taxi#request');
 
     await page.evaluate(() => scrollTo({ top: 1250, behavior: 'instant' }));
-    await expect(header).toHaveClass(/pastHero/);
-    expect((await nav.boundingBox())!.y).toBeLessThan(65);
-    expect(await header.locator('.nav-row').evaluate(el => getComputedStyle(el).backgroundColor)).toMatch(/18, 34, 43/);
-    await nav.getByRole('link', { name: 'Tours', exact: true }).click();
-    await expect(page).toHaveURL(/\/tours$/);
-    await expect(header.getByRole('link', { name: 'Tours', exact: true })).toHaveAttribute('aria-current', 'page');
-    expect(await header.evaluate(el => getComputedStyle(el).backgroundColor)).not.toBe('rgba(0, 0, 0, 0)');
+    await expect(header).toHaveClass(/is-scrolled/);
+    expect((await nav.boundingBox())!.y).toBeLessThan(25);
+    await request.click();
+    await expect(page).toHaveURL(new URL('/shared-taxi#request', page.url()).href);
+    await expect(nav.getByRole('link', { name: 'Shared Taxi', exact: true })).toHaveAttribute('aria-current', 'page');
+    await expect(page.getByLabel('Pickup town or city', { exact: true })).toBeVisible();
 });
 
-test('Compact Home controls use independent glass with no painted or blurred joining bar', async ({ page }) => {
+test('Home uses the same independent compact navigation controls as Shared Taxi', async ({ page }) => {
+    const header = page.getByRole('banner');
+    const compactStyle = () => header.evaluate(el => {
+        const row = el.querySelector('.nav-row')!;
+        const controls = [row.querySelector('.brand')!, row.querySelector('.menu-button')!];
+        const paint = getComputedStyle(row);
+        return {
+            gap: [paint.backgroundColor, paint.backdropFilter, paint.boxShadow, paint.pointerEvents],
+            controls: controls.map(control => {
+                const style = getComputedStyle(control);
+                const box = control.getBoundingClientRect();
+                return [style.backgroundImage, style.borderColor, style.color, box.x, box.y, box.width, box.height];
+            }),
+        };
+    });
     for (const width of [320, 390, 874]) {
         await page.setViewportSize({ width, height: 720 });
+        await page.goto('/shared-taxi');
+        const standard = await compactStyle();
         await page.goto('/');
-        const header = page.getByRole('banner');
-        const colors = await header.evaluate(el => {
-            const frame = document.querySelector('.home-arrival-scene')!.getBoundingClientRect();
-            const row = el.querySelector('.nav-row')!;
-            const brand = el.querySelector('.brand')!;
-            const button = el.querySelector('.menu-button')!;
-            const controls = [brand, button].map(control => control.getBoundingClientRect());
-            return {
-                inset: frame.left > 5 && Math.abs(frame.left + frame.right - innerWidth) <= 1,
-                controlsOnFootage: controls.every(control => control.left > frame.left && control.right < frame.right
-                    && control.top > frame.top && control.bottom < frame.bottom),
-                transparentGap: getComputedStyle(row).backgroundColor === 'rgba(0, 0, 0, 0)' && getComputedStyle(row).backdropFilter === 'none',
-                lenses: getComputedStyle(brand).backdropFilter.includes('blur') && getComputedStyle(button).backdropFilter.includes('blur'),
-            };
-        });
-        expect(colors, String(width)).toEqual({ inset: true, controlsOnFootage: true, transparentGap: true, lenses: true });
         await expect(header.getByRole('navigation', { name: 'Main navigation' })).toBeHidden();
+        const frame = (await page.locator('.home-arrival-scene').boundingBox())!;
+        const controls = (await header.locator('.nav-row').boundingBox())!;
+        expect(frame.y, String(width)).toBeGreaterThan(controls.y + controls.height);
+        const home = await compactStyle();
+        expect(home, String(width)).toEqual(standard);
+        expect(home.gap).toEqual(['rgba(0, 0, 0, 0)', 'none', 'none', 'none']);
     }
 });
 

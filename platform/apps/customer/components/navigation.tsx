@@ -4,8 +4,6 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ArrowUpRight, Menu, UserRound, X } from 'lucide-react';
-import styles from './home-navigation.module.css';
-import lens from './home-lens.module.css';
 
 const links = [
     ['/', 'Home'], ['/shared-taxi', 'Shared Taxi'], ['/private-transfers', 'Transfers'],
@@ -18,8 +16,6 @@ export function Navigation() {
     const path = usePathname();
     const [openFor, setOpenFor] = useState<string | null>(null);
     const [scrolled, setScrolled] = useState(false);
-    const [pastHomeHero, setPastHomeHero] = useState(false);
-    const isHome = path === '/';
     const open = openFor === path && openFor !== null;
     const toggle = useRef<HTMLButtonElement>(null);
     const modal = useRef<HTMLDialogElement>(null);
@@ -41,18 +37,6 @@ export function Navigation() {
             compact.removeEventListener('change', updateLayout);
         };
     }, []);
-
-    useEffect(() => {
-        if (!isHome) return;
-        const scene = document.querySelector('.home-arrival-scene');
-        if (!scene) return;
-        const threshold = 105;
-        const sync = () => setPastHomeHero(scene.getBoundingClientRect().bottom < threshold);
-        const observer = new IntersectionObserver(sync, { rootMargin: '-' + threshold + 'px 0px 0px 0px' });
-        sync();
-        observer.observe(scene);
-        return () => observer.disconnect();
-    }, [isHome]);
 
     useEffect(() => {
         const drawer = modal.current;
@@ -85,15 +69,15 @@ export function Navigation() {
     }
 
     return (
-        <header className={'site-header' + (scrolled ? ' is-scrolled' : '') + (isHome ? ' ' + styles.home + (pastHomeHero ? ' ' + styles.pastHero : '') : '')}>
-            <div className={'nav-row' + (isHome ? ' ' + lens.lens : '')}>
+        <header className={'site-header' + (scrolled ? ' is-scrolled' : '')}>
+            <div className="nav-row">
                 <Link className="brand" href="/" aria-label="MahiMaps home" onClick={() => close()}><img src="/assets/images/mahi-logo.webp" alt="MahiMaps" width="104" height="52" /></Link>
                 <nav className="nav-links" aria-label="Main navigation">
                     {links.map(([url, label]) => <Link href={url} key={url} className={url === '/shared-taxi' ? 'prominent' : ''} aria-current={path === url ? 'page' : undefined}>{label}</Link>)}
                 </nav>
                 <div className="nav-actions">
                     <Link href="/login" className="account-link" aria-label="My account"><UserRound size={17} aria-hidden="true" /><span>My account</span></Link>
-                    <Link className="button small" href="/shared-taxi#request"><span>Request a taxi</span> {isHome ? <span className={lens.arrow} aria-hidden="true"><ArrowUpRight size={16}/></span> : <ArrowUpRight size={16} aria-hidden="true"/>}</Link>
+                    <Link className="button small" href="/shared-taxi#request"><span>Request a taxi</span> <ArrowUpRight size={16} aria-hidden="true"/></Link>
                     <Link href="/shared-taxi" className="mobile-shared" aria-current={path === '/shared-taxi' ? 'page' : undefined} onClick={() => close()}>Shared Taxi</Link>
                     <button ref={toggle} type="button" className="menu-button" aria-haspopup="dialog" aria-expanded={open} aria-controls="mobile-navigation" aria-label={open ? 'Close navigation' : 'Open navigation'} onClick={() => open ? close() : setOpenFor(path)}>
                         {open ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}

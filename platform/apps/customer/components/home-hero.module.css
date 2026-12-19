@@ -2,8 +2,6 @@
     width: 91.666667%;
     max-width: 1840px;
     margin: 0 auto clamp(35px, 5vw, 70px);
-    /* The Home sticky glass navbar is inset by this same amount. */
-    padding-top: clamp(12px, 1.25vw, 20px);
 }
 
 .scene {
@@ -47,7 +45,7 @@
     display: none;
 }
 
-/* Keep the sides open and shade the center, nav, and form only for bright footage. */
+/* Keep the sides open with soft contrast for the existing video scene. */
 .scene::before {
     content: '';
     position: absolute;
@@ -339,7 +337,6 @@
 @media (max-width: 740px) {
     .arrival {
         width: calc(100% - 2 * clamp(8px, 2.4vw, 17px));
-        padding-top: 8px;
     }
 
     .scene {
