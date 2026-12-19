@@ -20,3 +20,40 @@ test('hero video stops offscreen, resumes on return and preserves a manual pause
  expect(await page.locator('.home-arrival .quick-request').evaluate(el=>getComputedStyle(el).backdropFilter)).toBe('none');
  expect(await page.locator('body').evaluate(el=>el.scrollWidth<=innerWidth)).toBe(true);
 });
+
+test('the Home surf footage and its poster are not tinted, even on hover', async ({ page, isMobile }) => {
+    await page.addInitScript(() => sessionStorage.setItem('mahimaps:shared-taxi-welcome', 'dismissed'));
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: isMobile ? 390 : 1440, height: 900 });
+    await page.goto('/');
+    const scene = page.locator('.home-arrival-scene');
+    const film = scene.locator('video');
+    const poster = scene.locator('img');
+    await poster.evaluate((image: HTMLImageElement) => image.decode());
+    await expect(film).toHaveAttribute('poster', '/assets/images/surfing-sunset.jpg');
+    await expect(film.locator('source')).toHaveAttribute('src', '/assets/videos/home-hero.mp4?v=4782485');
+
+    const untreated = async () => scene.evaluate(el => {
+        const filters = [el, el.querySelector('video')!, el.querySelector('img')!].map(node => {
+            const style = getComputedStyle(node);
+            return [style.filter, style.opacity];
+        });
+        return {
+            filters,
+            scrims: ['::before', '::after'].map(pseudo => getComputedStyle(el, pseudo).content),
+        };
+    });
+    const expected = { filters: [['none', '1'], ['none', '1'], ['none', '1']], scrims: ['none', 'none'] };
+    expect(await untreated()).toEqual(expected);
+    if (!isMobile) {
+        await scene.hover({ position: { x: 150, y: 75 } });
+        expect(await untreated()).toEqual(expected);
+    }
+
+    await scene.getByRole('button', { name: 'Play hero video' }).click();
+    await expect(scene.getByRole('button', { name: 'Pause hero video' })).toBeVisible();
+    expect(await untreated()).toEqual(expected);
+    const form = scene.getByRole('form', { name: 'Quick journey request' });
+    expect(await form.evaluate(el => getComputedStyle(el).backdropFilter)).toContain('blur(10px)');
+    await expect(form.getByRole('button', { name: 'Request a ride' })).toBeVisible();
+});

@@ -45,19 +45,6 @@
     display: none;
 }
 
-/* Keep the sides open with soft contrast for the existing video scene. */
-.scene::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background:
-        linear-gradient(180deg, rgb(2 15 25 / .67), rgb(2 15 25 / .57) 70px, rgb(4 22 30 / .22) 138px, transparent 220px),
-        linear-gradient(0deg, rgb(2 16 22 / .74), rgb(3 18 25 / .66) 58px, rgb(5 21 27 / .43) 111px, rgb(5 21 27 / .15) 151px, transparent 193px),
-        radial-gradient(ellipse 53% 44% at 50% 47%, rgb(2 19 28 / .59), rgb(2 19 28 / .53) 45%, rgb(2 19 28 / .19) 77%, transparent 100%);
-}
-
 .copy {
     position: relative;
     grid-area: copy;
@@ -77,7 +64,7 @@
     letter-spacing: -.066em;
     text-wrap: balance;
     overflow-wrap: anywhere;
-    text-shadow: 0 2px 18px rgb(3 15 23 / .43);
+    text-shadow: 0 1px 5px rgb(3 15 23 / .47);
 }
 
 .copy p {
@@ -347,13 +334,6 @@
         min-height: clamp(530px, 76svh, 630px);
         padding: 114px clamp(8px, 2.3vw, 16px) clamp(17px, 3.2vh, 25px);
         border-radius: clamp(21px, 5.2vw, 30px);
-    }
-
-    .scene::before {
-        background:
-            linear-gradient(180deg, rgb(3 15 24 / .56), rgb(4 18 26 / .26) 96px, transparent 158px),
-            linear-gradient(0deg, rgb(2 16 23 / .78), rgb(3 17 24 / .64) 211px, rgb(6 22 28 / .30) 340px, transparent 460px),
-            radial-gradient(ellipse 86% 43% at 50% 42%, rgb(2 19 27 / .65), rgb(2 19 27 / .58) 47%, transparent 100%);
     }
 
     .scene > img {
