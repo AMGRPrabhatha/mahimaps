@@ -170,8 +170,11 @@ html{scroll-padding-top:120px}body{background:var(--ivory);background-image:none
 .welcome-photo{position:relative;isolation:isolate;min-height:260px;background:var(--stone)}
 .welcome-photo img{object-fit:cover;object-position:52% center}
 .welcome-photo>span{position:absolute;bottom:16px;left:16px;right:auto;border-radius:30px;padding:7px 12px;background:rgba(255,255,255,.88);color:var(--text);font-size:.69rem;font-weight:700}
-.welcome-close{float:right;position:sticky;top:12px;margin:12px 12px -56px 0;z-index:1;width:44px;height:44px;display:grid;place-items:center;color:var(--text);cursor:pointer;border:1px solid rgba(102,110,93,.24);border-radius:50%;background:rgba(255,255,255,.94);box-shadow:0 4px 15px rgba(33,37,32,.08)}
-.welcome-close:hover{background:#f2ede7}
+.welcome-close{float:right;position:sticky;top:12px;margin:12px 12px -56px 0;z-index:1;width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;background:transparent;color:var(--text);cursor:pointer}
+.welcome-close-icon{box-sizing:border-box;display:grid;place-items:center;width:32px;height:32px;border:1px solid rgba(102,110,93,.24);border-radius:50%;background:rgba(255,255,255,.94);box-shadow:0 2px 8px rgba(33,37,32,.08);pointer-events:none}
+.welcome-close:hover .welcome-close-icon{background:#f2ede7}
+.welcome-close:focus-visible{outline:none}
+.welcome-close:focus-visible .welcome-close-icon{outline:2px solid var(--focus);outline-offset:1px}
 .welcome-copy{min-width:0;padding:36px 34px 28px}
 .welcome-kicker{color:var(--accent-ink);font-size:.66rem;line-height:1.4;font-weight:800;letter-spacing:.14em;text-transform:uppercase;margin:0 28px 11px 0}
 .welcome-copy h2{font-size:clamp(1.8rem,3.65vw,2.45rem);font-weight:700;line-height:1.08;letter-spacing:-.055em;margin:0 0 12px}

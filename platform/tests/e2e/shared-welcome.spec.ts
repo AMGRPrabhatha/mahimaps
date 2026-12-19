@@ -55,3 +55,47 @@ test('welcome does not interrupt a draft or survive leaving a public page for si
     await page.clock.fastForward(6_000);
     await expect(page.locator('.shared-welcome')).not.toBeVisible();
 });
+
+test('welcome close keeps a generous target around a small icon and keyboard focus ring', async ({ page }) => {
+    await page.goto('/');
+    await page.clock.fastForward(5_500);
+    const popup = page.getByRole('dialog');
+    const close = popup.getByRole('button', { name: 'Close Shared Taxi introduction' });
+    await expect(close).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(popup.getByRole('link', { name: 'Request a Shared Taxi' })).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(close).toBeFocused();
+    const metrics = await close.evaluate(button => {
+        const bounds = button.getBoundingClientRect();
+        const visual = button.firstElementChild!;
+        const icon = visual.querySelector('svg')!;
+        const circle = visual.getBoundingClientRect();
+        const glyph = icon.getBoundingClientRect();
+        const style = getComputedStyle(visual);
+        const x = bounds.left + 2;
+        const y = bounds.top + bounds.height / 2;
+        return {
+            hit: [bounds.width, bounds.height],
+            circle: [circle.width, circle.height],
+            glyph: [glyph.width, glyph.height],
+            ring: [style.outlineStyle, style.outlineWidth, style.outlineOffset],
+            outerRing: getComputedStyle(button).outlineStyle,
+            x, y,
+            outsideCircleHits: x < circle.left && document.elementFromPoint(x, y) === button,
+        };
+    });
+    expect(metrics.hit).toEqual([44, 44]);
+    expect(metrics.circle).toEqual([32, 32]);
+    expect(metrics.glyph).toEqual([16, 16]);
+    expect(metrics.ring).toEqual(['solid', '2px', '1px']);
+    expect(metrics.outerRing).toBe('none');
+    expect(metrics.outsideCircleHits).toBe(true);
+    if (await page.evaluate(() => navigator.maxTouchPoints > 0)) {
+        await page.touchscreen.tap(metrics.x, metrics.y);
+    } else {
+        await page.mouse.click(metrics.x, metrics.y);
+    }
+    await expect(popup).not.toBeVisible();
+    expect(await page.evaluate(() => sessionStorage.getItem('mahimaps:shared-taxi-welcome'))).toBe('dismissed');
+});

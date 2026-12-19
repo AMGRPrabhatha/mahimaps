@@ -77,7 +77,7 @@ export function SharedTaxiWelcome() {
                 const box = event.currentTarget.getBoundingClientRect();
                 if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) dismiss();
             }}>
-            <button type="button" className="welcome-close" aria-label="Close Shared Taxi introduction" onClick={() => dismiss()}><X size={20} aria-hidden="true" /></button>
+            <button type="button" className="welcome-close" aria-label="Close Shared Taxi introduction" onClick={() => dismiss()}><span className="welcome-close-icon" aria-hidden="true"><X size={16} /></span></button>
             <div className="welcome-layout">
                 <div className="welcome-photo">
                     <Image src="/assets/images/galle-fort-hero.jpg" alt="The historic ramparts of Galle Fort" fill sizes="(max-width:700px) 90vw, 300px" />
