@@ -8,7 +8,6 @@ test.beforeEach(async ({ page }) => {
 test('phone card sections show a next card and stay in the viewport', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     const groups = [
-        ['/', 'travel categories'],
         ['/tours', 'Tour cards'],
         ['/destinations', 'Destination cards'],
         ['/vehicles', 'Vehicle categories'],

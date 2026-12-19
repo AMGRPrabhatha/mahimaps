@@ -1,0 +1,424 @@
+.section,
+.process {
+    padding-block: clamp(40px, 4.2vw, 66px);
+    scroll-margin-top: 90px;
+}
+
+.indexHeader {
+    max-width: 46rem;
+    margin: 0 auto clamp(22px, 3.2vw, 42px);
+    text-align: center;
+}
+
+.indexHeader > p:first-child {
+    display: block;
+    max-width: none;
+    text-align: center;
+}
+
+.indexHeader > h2,
+.processIntro > h2,
+.contactInfo > h2 {
+    margin: 0;
+    text-wrap: balance;
+}
+
+.indexHeader > p:not(:first-child),
+.processIntro > p:not(:first-child),
+.contactInfo > p:not(:first-child) {
+    color: #555f55;
+    line-height: 1.6;
+    margin: .7rem 0 0;
+}
+
+.indexHeader > a {
+    margin-top: 1rem;
+}
+
+.journeyIndex,
+.timeline,
+.quickTours ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.journeyIndex {
+    max-width: 66rem;
+    margin-inline: auto;
+    border-top: 1px solid #d9dfd6;
+}
+
+.journeyIndex li {
+    border-bottom: 1px solid #d9dfd6;
+}
+
+.journeyIndex a {
+    min-height: 72px;
+    display: grid;
+    grid-template-columns: 2.6rem minmax(11rem, 1fr) minmax(0, 1.45fr) 1.25rem;
+    align-items: center;
+    gap: clamp(.7rem, 2.3vw, 1.9rem);
+    padding: .9rem .75rem;
+    color: inherit;
+    text-decoration: none;
+    transition: background-color .2s;
+}
+
+.journeyIndex a:hover {
+    background-color: #f5f6f2;
+}
+
+.ordinal {
+    color: #855322;
+    font-size: .78rem;
+    font-weight: 800;
+    letter-spacing: .06em;
+    font-variant-numeric: tabular-nums;
+}
+
+.journeyIndex h3 {
+    font-size: clamp(1.14rem, 2vw, 1.47rem);
+    margin: 0;
+    line-height: 1.2;
+}
+
+.journeyIndex li p {
+    color: #545f54;
+    font-size: .89rem;
+    margin: 0;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.journeyArrow {
+    grid-column: 4;
+    color: #665035;
+}
+
+.quickTours {
+    max-width: 66rem;
+    margin: 1.1rem auto 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem 1.25rem;
+    color: #525d51;
+    font-size: .77rem;
+    font-weight: 700;
+}
+
+.quickTours ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .45rem 1.1rem;
+}
+
+.quickTours a {
+    color: #374335;
+    font-size: .78rem;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: .2em;
+}
+
+.process {
+    background: #f2f6f1;
+    border-block: 1px solid #e4eae2;
+}
+
+.processGrid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.06fr) minmax(0, .94fr);
+    align-items: center;
+    gap: clamp(32px, 6vw, 105px);
+}
+
+.processIntro {
+    max-width: 37rem;
+    justify-self: start;
+}
+
+.processIntro > a {
+    margin-top: 1.05rem;
+}
+
+.processIntro .processPhoto {
+    position: relative;
+    overflow: hidden;
+    min-height: 0;
+    aspect-ratio: 2.1;
+    margin-top: 1.35rem;
+    border-radius: clamp(13px, 2vw, 24px);
+    background: #e1e8df;
+}
+
+.processPhoto img,
+.contactPhoto img {
+    object-fit: cover;
+}
+
+.timeline > li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 2.6rem minmax(0, 1fr);
+    gap: clamp(14px, 2vw, 24px);
+    min-width: 0;
+    padding: .12rem 0 clamp(20px, 3.4vw, 46px);
+}
+
+.timeline > li:last-child {
+    padding-bottom: 0;
+}
+
+.timeline > li:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    top: 2.6rem;
+    left: 1.28rem;
+    bottom: 0;
+    border-left: 1px solid #a8bca7;
+}
+
+.marker {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    border: 1px solid #a6b9a5;
+    background: #f9fbf8;
+    color: #36543a;
+    border-radius: 50%;
+    font-weight: 800;
+    font-size: .79rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.timeline h3 {
+    margin: .3rem 0 .32rem;
+    font-size: clamp(1.12rem, 1.8vw, 1.44rem);
+}
+
+.timeline p {
+    max-width: 23rem;
+    color: #4d5b4e;
+    margin: 0;
+    font-size: .89rem;
+    line-height: 1.55;
+}
+
+.quotes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+    gap: 1rem clamp(24px, 4vw, 50px);
+}
+
+.quotes figure {
+    border-top: 2px solid #c2cbbf;
+    margin: 0;
+    padding: 1.2rem 0 0;
+}
+
+.quotes blockquote {
+    margin: 0 0 1rem;
+    font-size: 1.15rem;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+
+.quotes figcaption {
+    color: #455544;
+    font-weight: 700;
+}
+
+.contact {
+    display: grid;
+    grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+    border: 1px solid #dddcd2;
+    border-radius: clamp(16px, 2.3vw, 30px);
+    overflow: hidden;
+}
+
+.contactInfo,
+.contactForm {
+    min-width: 0;
+    padding: clamp(22px, 3.5vw, 52px);
+}
+
+.contactInfo {
+    background: #f6f2e9;
+}
+
+.contactInfo address {
+    display: grid;
+    gap: .6rem;
+    margin-top: 1.3rem;
+    font-style: normal;
+    font-size: .92rem;
+    color: #445044;
+}
+
+.contactInfo address > * {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    overflow-wrap: anywhere;
+}
+
+.contactInfo address a:hover {
+    text-decoration: underline;
+}
+
+.contactInfo address svg {
+    flex-shrink: 0;
+    color: #725435;
+}
+
+.contactPhoto {
+    position: relative;
+    overflow: hidden;
+    max-width: 26rem;
+    aspect-ratio: 2.45;
+    margin-top: 1.5rem;
+    border-radius: 12px;
+    background: #e1e5de;
+}
+
+.contactForm {
+    align-self: center;
+    background: #fff;
+}
+
+.contactForm :global(.form-card) {
+    background: none;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    border-radius: 0;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+
+.faqIndex {
+    max-width: 760px;
+    margin-inline: auto;
+}
+
+.faqIndex :global(.faq) {
+    border-top: 1px solid #d8e0d8;
+}
+
+.faqIndex :global(.faq) details {
+    border: 0;
+    border-bottom: 1px solid #d8e0d8;
+    background: transparent;
+    box-shadow: none;
+    border-radius: 0;
+    margin: 0;
+}
+
+.faqIndex :global(.faq) summary {
+    padding: 1rem 2.4rem 1rem .15rem;
+    color: #2c392a;
+    font-size: clamp(.92rem, 1.7vw, 1.04rem);
+    cursor: pointer;
+}
+
+.faqIndex :global(.faq) summary:focus-visible {
+    outline-offset: -3px;
+}
+
+.faqIndex :global(.faq) summary::after {
+    top: 50%;
+    right: .35rem;
+    transform: translateY(-50%);
+}
+
+.faqIndex :global(.faq) details p {
+    padding: 0 2.2rem 1rem .15rem;
+    color: #4f5e4e;
+    line-height: 1.55;
+}
+
+.faqIndex > a {
+    margin-top: 1rem;
+}
+
+.close {
+    max-width: 1010px;
+    margin: clamp(34px, 5vw, 66px) auto 0;
+}
+
+.close :global(.cta-banner) {
+    background: #f6f2e9;
+    box-shadow: none;
+    border: 0;
+    border-radius: 18px;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    padding: clamp(20px, 3vw, 34px);
+}
+
+@media (max-width: 820px) {
+    .contact {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .contactPhoto {
+        max-width: none;
+        aspect-ratio: 3;
+    }
+}
+
+@media (max-width: 740px) {
+    .processGrid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .processIntro {
+        max-width: none;
+        width: 100%;
+    }
+}
+
+@media (max-width: 610px) {
+    .journeyIndex a {
+        grid-template-columns: 1.6rem minmax(0, 1fr) 1rem;
+        gap: .3rem .6rem;
+        padding: .8rem .15rem;
+    }
+
+    .journeyIndex li p {
+        grid-column: 2;
+        grid-row: 2;
+        font-size: .82rem;
+    }
+
+    .journeyArrow {
+        grid-column: 3;
+        grid-row: 1;
+        width: 1rem;
+    }
+
+    .ordinal {
+        font-size: .69rem;
+    }
+
+    .processIntro .processPhoto {
+        aspect-ratio: 1.7;
+    }
+
+    .contactForm,
+    .contactInfo {
+        padding-inline: 18px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .journeyIndex a {
+        transition: none;
+    }
+}
