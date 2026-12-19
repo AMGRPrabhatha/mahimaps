@@ -1,0 +1,231 @@
+.section {
+    padding-block: clamp(30px, 4.1vw, 60px) clamp(43px, 5.65vw, 85px);
+    background: #fff;
+    scroll-margin-block-start: 80px;
+}
+
+.heading {
+    display: grid;
+    justify-items: center;
+    gap: 7px;
+    margin-block-end: clamp(4px, 1.25vw, 18px);
+    text-align: center;
+}
+
+.heading > :first-child {
+    margin: 0;
+    color: #425f58;
+}
+
+.heading > h2 {
+    margin: 0;
+    color: #242c28;
+    font-size: clamp(1.8rem, 3.6vw, 3.35rem);
+    letter-spacing: -.055em;
+    line-height: 1.04;
+}
+
+.heading > :last-child {
+    margin: 3px 0 0;
+    color: #515e57;
+    font-size: clamp(.89rem, 1.35vw, 1.03rem);
+}
+
+.layout {
+    position: relative;
+    display: grid;
+    isolation: isolate;
+    min-block-size: clamp(350px, 37.5vw, 500px);
+}
+
+.atlas {
+    position: absolute;
+    z-index: -1;
+    inset-block: 0;
+    inset-inline-start: 50%;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    justify-items: center;
+    inline-size: min(39%, 444px);
+    transform: translateX(-50%);
+}
+
+.map {
+    inline-size: 100%;
+    block-size: 100%;
+}
+
+.mapNote {
+    color: #4e685f;
+    font-size: .65rem;
+    letter-spacing: .04em;
+    line-height: 1.3;
+}
+
+.places {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(220px, 1.08fr) minmax(0, 1fr);
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    column-gap: clamp(12px, 2vw, 30px);
+    align-items: center;
+    margin: 0;
+    padding: 12px 0;
+    list-style: none;
+}
+
+.places > li {
+    inline-size: min(100%, 332px);
+    min-inline-size: 0;
+    justify-self: center;
+}
+
+.place {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: clamp(9px, 1.14vw, 17px);
+    min-block-size: 44px;
+    padding: clamp(4px, .5vw, 8px) clamp(12px, 1.45vw, 21px) clamp(4px, .5vw, 8px) clamp(4px, .5vw, 8px);
+    background: #f4f7f0;
+    border-radius: 999px;
+    color: #25342e;
+    text-decoration: none;
+}
+
+.place:hover {
+    background: #eaf1e5;
+    color: #19382f;
+}
+
+.place:focus-visible {
+    outline: 3px solid #286451;
+    outline-offset: 3px;
+}
+
+.thumb {
+    position: relative;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    inline-size: clamp(56px, 5.6vw, 76px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #e0ece0;
+    color: #3e6659;
+}
+
+.thumb > img {
+    object-fit: cover;
+}
+
+.placeCopy {
+    display: grid;
+    min-inline-size: 0;
+    gap: 3px;
+}
+
+.placeName {
+    font-size: clamp(1rem, 1.65vw, 1.38rem);
+    font-weight: 760;
+    letter-spacing: -.035em;
+    line-height: 1.06;
+    overflow-wrap: anywhere;
+}
+
+.region {
+    color: #4f685e;
+    font-size: clamp(.67rem, 1vw, .76rem);
+    font-weight: 650;
+    line-height: 1.2;
+}
+
+.arrow {
+    color: #3e6358;
+}
+
+@media (min-width: 741px) {
+    .places > :nth-child(odd) {
+        grid-column: 1;
+    }
+
+    .places > :nth-child(even) {
+        grid-column: 3;
+    }
+
+    .places > :nth-child(even) .place {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        padding-inline: clamp(12px, 1.45vw, 21px) clamp(4px, .5vw, 8px);
+    }
+
+    .places > :nth-child(even) .thumb {
+        grid-column: 3;
+        grid-row: 1;
+    }
+
+    .places > :nth-child(even) .placeCopy {
+        grid-column: 2;
+        grid-row: 1;
+        text-align: end;
+    }
+
+    .places > :nth-child(even) .arrow {
+        grid-column: 1;
+        grid-row: 1;
+    }
+}
+
+@media (max-width: 740px) {
+    .section {
+        padding-block: 29px 53px;
+        scroll-margin-block-start: 68px;
+    }
+
+    .layout {
+        min-block-size: 0;
+        row-gap: 12px;
+    }
+
+    .atlas {
+        position: relative;
+        z-index: 0;
+        inset: auto;
+        inline-size: min(100%, clamp(236px, 64vw, 312px));
+        grid-template-rows: auto auto;
+        margin-inline: auto;
+        transform: none;
+    }
+
+    .map {
+        display: block;
+        block-size: auto;
+    }
+
+    .places {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: none;
+        gap: 8px;
+        padding: 0;
+    }
+
+    .place {
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: clamp(6px, 1.7vw, 10px);
+        padding: 4px 7px 4px 4px;
+    }
+
+    .thumb {
+        inline-size: clamp(39px, 10.8vw, 52px);
+    }
+
+    .placeName {
+        font-size: clamp(.85rem, 3.55vw, 1.12rem);
+    }
+
+    .region {
+        font-size: clamp(.58rem, 2.51vw, .75rem);
+    }
+
+    .arrow {
+        display: none;
+    }
+}

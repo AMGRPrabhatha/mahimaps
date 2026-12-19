@@ -1,7 +1,7 @@
 import {Fragment} from 'react';import Link from 'next/link';import {ArrowUpRight} from 'lucide-react';
 import {defaultHomeHeroPoster} from '../components/home-hero-media';
 import {entries,gallery,setting,faqItems,brand,type Content} from '@mahimaps/core/content.ts';import {defaultHomeSections,homepageSectionsSchema} from '@mahimaps/core/cms.ts';
-import {HeroCarousel} from '../components/hero-carousel';import {HomeHero} from '../components/home-hero';import {HomeTravelFeature} from '../components/home-travel-feature';import {HomeDestinations} from '../components/home-destinations';import {HomeAboutTeaser} from '../components/home-about-teaser';import {HomePostcards} from '../components/home-postcards';import {HomeContact,HomeFaq,HomeJourneyIndex,HomeJourneyProcess,HomeTravellerStories} from '../components/home-story-sections';import {HomeTourIndex} from '../components/home-tour-index';
+import {HeroCarousel} from '../components/hero-carousel';import {HomeHero} from '../components/home-hero';import {HomeTravelFeature} from '../components/home-travel-feature';import {HomeDestinations} from '../components/home-destinations';import {HomeAboutTeaser} from '../components/home-about-teaser';import {HomePostcards} from '../components/home-postcards';import {HomeIslandIndex} from '../components/home-island-index';import {HomeContact,HomeFaq,HomeJourneyIndex,HomeJourneyProcess,HomeTravellerStories} from '../components/home-story-sections';import {HomeTourIndex} from '../components/home-tour-index';
 const sharedStoryImage='/assets/images/shared-taxi-coastal-hero.webp';
 const previousSharedStoryImage='/assets/images/ella-nine-arch.webp';
 export const metadata={alternates:{canonical:'/'}};
@@ -10,7 +10,8 @@ export default async function Home(){const[tours,destinations,photos,hero,testim
 const configuredStoryImage=typeof hero.intro_image==='string'?hero.intro_image.trim():'';
 const useBundledStoryImage=!configuredStoryImage||configuredStoryImage===previousSharedStoryImage||configuredStoryImage===sharedStoryImage;
 const nodes:Record<string,React.ReactNode>={
- intro:<HomeJourneyIndex title={heading('intro','Shared Taxi. Your island, connected.')} description={description('intro','From a shared coastal journey to a few days in the hills, find a way to travel that feels like you.')} services={[sharedService,...services.filter(i=>i.slug!=='vehicle-categories')]} featuredTours={tours.slice(0,3)}/>,
+ // The island index follows the introduction and moves/hides with that existing Home CMS slot.
+ intro:<><HomeJourneyIndex title={heading('intro','Shared Taxi. Your island, connected.')} description={description('intro','From a shared coastal journey to a few days in the hills, find a way to travel that feels like you.')} services={[sharedService,...services.filter(i=>i.slug!=='vehicle-categories')]} featuredTours={tours.slice(0,3)}/><HomeIslandIndex destinations={destinations}/></>,
  services:<HomeTravelFeature title={heading('services','A local touch makes all the difference.')} description={description('services','A journey shaped with you, by people who know the island.')}/>,
  destinations:<HomeDestinations title={heading('destinations','Find your kind of Sri Lanka.')} description={description('destinations','Salt in the air, tea in the hills, stories in every stone. Where will you go next?')} items={destinations}/>,
  // Keep the existing CMS slot and order; legacy route headlines don't describe the About teaser.
