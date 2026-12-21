@@ -77,7 +77,8 @@
     text-shadow: 0 1px 7px rgb(1 15 23 / .87);
 }
 
-.scene :global(.home-video-toggle) {
+.scene :global(.home-video-toggle),
+.scene .snowToggle {
     position: relative;
     z-index: 1;
     grid-area: playback;
@@ -97,7 +98,12 @@
     cursor: pointer;
 }
 
-.scene :global(.home-video-glyph) {
+.scene .snowToggle {
+    margin-inline-end: calc(max(0px, (100% - 1500px) / 2) + 48px);
+}
+
+.scene :global(.home-video-glyph),
+.scene .snowGlyph {
     display: grid;
     place-items: center;
     width: 30px;
@@ -109,17 +115,20 @@
 }
 
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    .scene :global(.home-video-glyph) {
+    .scene :global(.home-video-glyph),
+    .scene .snowGlyph {
         backdrop-filter: blur(6px);
         -webkit-backdrop-filter: blur(6px);
     }
 }
 
-.scene :global(.home-video-toggle:hover .home-video-glyph) {
+.scene :global(.home-video-toggle:hover .home-video-glyph),
+.scene .snowToggle:hover .snowGlyph {
     background: rgb(27 45 56 / .88);
 }
 
-.scene :global(.home-video-toggle:focus-visible) {
+.scene :global(.home-video-toggle:focus-visible),
+.scene .snowToggle:focus-visible {
     outline: 2px solid #fff;
     outline-offset: 2px;
     box-shadow: 0 0 0 2px #253640;
@@ -362,13 +371,16 @@
         object-position: 60% center;
     }
 
-    .scene :global(.home-video-toggle) {
+    .scene :global(.home-video-toggle),
+    .scene .snowToggle {
         position: absolute;
         grid-area: auto;
         top: 68px;
         right: clamp(9px, 2.6vw, 17px);
         margin: 0;
     }
+
+    .scene .snowToggle { right: calc(clamp(9px, 2.6vw, 17px) + 48px); }
 
     .copy {
         max-width: 100%;
@@ -479,7 +491,8 @@
 }
 
 @media (pointer: coarse) {
-    .scene :global(.home-video-toggle) { margin-block: 0; }
+    .scene :global(.home-video-toggle),
+    .scene .snowToggle { margin-block: 0; }
 }
 
 @media (forced-colors: active) {
@@ -531,19 +544,39 @@
     }
 }
 
-/* A one-pass flurry above the footage, behind the title and controls. */
+/* A clipped flurry above the footage and behind the title and booking controls. */
 .snow {
     position: absolute;
     z-index: -1;
     inset: 0;
     display: none;
+    visibility: hidden;
     overflow: hidden;
     pointer-events: none;
 }
 
-@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-    .snow {
+.snowGlyph {
+    position: relative;
+}
+
+.snowToggle[data-user-paused="true"] .snowGlyph::after {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
+    inline-size: 17px;
+    block-size: 1.5px;
+    border-radius: 2px;
+    background: currentColor;
+    box-shadow: 0 0 0 1px rgb(27 45 56 / .85);
+    content: '';
+    transform: translate(-50%, -50%) rotate(-42deg);
+}
+
+/* An explicit forced-colors override below also works in engines that do not expose that query. */
+@media (prefers-reduced-motion: no-preference) {
+    .snow[data-ready="true"] {
         display: block;
+        visibility: visible;
     }
 
     .snowFlake {
@@ -552,12 +585,17 @@
         inset-inline-start: var(--snow-x);
         inline-size: var(--snow-size);
         opacity: 0;
-        animation: homeSnowFall var(--snow-duration) linear var(--snow-delay) 1 both;
+        animation: homeSnowFall var(--snow-duration) linear var(--snow-delay) infinite both paused;
+    }
+
+    .snow[data-running="true"] .snowFlake {
+        animation-play-state: running;
     }
 
     .snowFlake::before {
         position: absolute;
         inset-block-start: 0;
+        inset-inline-start: 0;
         inline-size: var(--snow-size);
         block-size: var(--snow-size);
         border-radius: 50%;
@@ -573,29 +611,29 @@
     }
 }
 
-@media print {
-    .snow {
+@media (prefers-reduced-motion: reduce), (forced-colors: active), print {
+    .scene .snowToggle,
+    .snow[data-ready="true"] {
         display: none;
     }
 }
 
-/* Even with its delay, every flake clears before five seconds. */
 @keyframes homeSnowFall {
     0% {
-        transform: translate3d(0, var(--snow-start), 0);
+        transform: translate3d(0, -9%, 0);
         opacity: 0;
     }
 
-    14%, 74% {
+    12%, 87% {
         opacity: var(--snow-opacity);
     }
 
-    54% {
-        transform: translate3d(var(--snow-bend), var(--snow-middle), 0);
+    52% {
+        transform: translate3d(var(--snow-bend), 49%, 0);
     }
 
     100% {
-        transform: translate3d(var(--snow-drift), var(--snow-end), 0);
+        transform: translate3d(var(--snow-drift), 108%, 0);
         opacity: 0;
     }
 }
