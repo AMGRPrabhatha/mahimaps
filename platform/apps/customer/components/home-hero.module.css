@@ -530,3 +530,72 @@
         border: 1px solid ButtonText;
     }
 }
+
+/* A one-pass flurry above the footage, behind the title and controls. */
+.snow {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    display: none;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    .snow {
+        display: block;
+    }
+
+    .snowFlake {
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: var(--snow-x);
+        inline-size: var(--snow-size);
+        opacity: 0;
+        animation: homeSnowFall var(--snow-duration) linear var(--snow-delay) 1 both;
+    }
+
+    .snowFlake::before {
+        position: absolute;
+        inset-block-start: 0;
+        inline-size: var(--snow-size);
+        block-size: var(--snow-size);
+        border-radius: 50%;
+        background: #f8fcff;
+        box-shadow: 0 0 2px rgb(232 248 255 / .84), 0 1px 3px rgb(22 43 57 / .45);
+        content: '';
+    }
+}
+
+@media (max-width: 740px) {
+    .snowFlake:nth-child(n+17) {
+        display: none;
+    }
+}
+
+@media print {
+    .snow {
+        display: none;
+    }
+}
+
+/* Even with its delay, every flake clears before five seconds. */
+@keyframes homeSnowFall {
+    0% {
+        transform: translate3d(0, var(--snow-start), 0);
+        opacity: 0;
+    }
+
+    14%, 74% {
+        opacity: var(--snow-opacity);
+    }
+
+    54% {
+        transform: translate3d(var(--snow-bend), var(--snow-middle), 0);
+    }
+
+    100% {
+        transform: translate3d(var(--snow-drift), var(--snow-end), 0);
+        opacity: 0;
+    }
+}
